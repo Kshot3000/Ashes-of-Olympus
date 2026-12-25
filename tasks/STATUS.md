@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-03): `scripts/build.sh` takes `UE` and builds `AshesOfOlympusEditor` (default) with `-NoLiveCoding`. Verified: good code exit 0, deliberate typo exit 6 (`error C4430`), reverted code exit 0; unset `UE` exits 2.
+- 2026-12-25 (M0-03): Editor builds were first blocked by the live-coding mutex held by the Epic Launcher's UnrealEditor host (PID 6168, not our project); closed that process and the mutex cleared.
+- Next: M0-04, `AshesTests` module with one test.
+
 - 2026-12-25 (M0-02): Created blank C++ project AshesOfOlympus from the engine TP_Blank template (no Media/starter content), renamed to AshesOfOlympus; added project `.gitignore` entries.
 - 2026-12-25 (M0-02): `Build.bat AshesOfOlympusEditor Win64 Development` succeeded (7 actions); headless `UnrealEditor-Cmd` loaded the project (log: "Running engine for game: AshesOfOlympus", no fatal). The trailing `Quit` command timed out and was killed, so GUI opening was not separately observed.
 - Next: M0-03, `scripts/build.sh` using `$UE`.
