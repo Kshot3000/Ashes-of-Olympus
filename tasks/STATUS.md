@@ -2,6 +2,11 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M1-02): Added `UAshDataSubsystem` (`Public/AshDataSubsystem.h`, `Private/AshDataSubsystem.cpp`) with `FAshWeaponRow`/`FAshEnemyRow` and a quote-aware CSV parser. Missing column, duplicate Id, bad number, empty Id, short row and missing file each return a clear error naming file, line, column and value; `LoadAll` stores rows by Id for `FindWeapon`/`FindEnemy`.
+- 2026-12-25 (M1-02): Tests first: build failed on missing `AshDataSubsystem.h`, then `Data.Files` failed on `NewObject` with an invalid Outer (subsystem is `Within = GameInstance`), fixed by giving it a `UGameInstance` outer. Real-file test loads 7 weapons and 10 enemies, including quoted names with commas.
+- 2026-12-25 (M1-02): Verified: `UE="D:/Epic/UE_5.9" bash scripts/test.sh` — 9 passed; `scripts/check.sh` — all ok (build, tests, balance, data, forbidden files).
+- Next: M1-03, `Data/moves.csv` from the attack table and `FAshMoveRow`.
+
 - 2026-12-25 (M1-01): Added `UAshMath` (`Public/AshMath.h`, `Private/AshMath.cpp`) with every document 02 formula: scaling curve, health/stamina/equip load/focus, obols, affliction, attack, damage, guard stamina and protection, dodge load class, Kylix, hit-stop, critical/backstab. `AshesTests` now depends on `AshesOfOlympus`.
 - 2026-12-25 (M1-01): Tests first: build failed on missing `AshMath.h`, then 5 of 6 passed; `AttackAndDamage` caught a test bug (both stats fed the gained stat, double-counting scaling vs `balance_check.py`'s better-stat-only model) and now matches Shore Husk, Coin-Eater and Planted One exactly.
 - 2026-12-25 (M1-01): Verified: `UE="D:/Epic/UE_5.9" bash scripts/test.sh` — 6 passed; `scripts/check.sh` — all ok (build, tests, balance, data, forbidden files).
