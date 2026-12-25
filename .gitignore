@@ -1,0 +1,17 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Packaged/
+reports/
+Content/ThirdParty/
+.vs/
+.vscode/
+*.sln
+*.slnx
+*.log
+.env
+*.pem
+*.key
+__pycache__/
+.hermes/

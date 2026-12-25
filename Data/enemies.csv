@@ -1,0 +1,11 @@
+Id,Name,Region,Type,HP,Defence,Poise,HitDamage,Obols,ExpectedLevel,ExpectedUpgrade,MinHits,MaxHits
+E_ShoreHusk,Shore Husk,Shore,Normal,120,20,20,75,30,10,0,1,3
+E_CoinEater,Coin-Eater,Shore,Normal,190,25,35,90,55,10,0,2,4
+B_Eurynomos,Eurynomos,Shore,Boss,1250,35,120,115,1500,10,0,14,22
+E_PlantedOne,Planted One,Eleusis,Normal,180,30,30,85,70,14,1,2,4
+E_Gleaner,Gleaner,Eleusis,Normal,230,35,25,95,95,15,1,2,5
+E_Scarecrow,Straw Warden,Eleusis,Elite,520,45,80,130,320,17,2,5,9
+E_MysteryPriest,Priest of the Mysteries,Eleusis,Caster,240,30,20,110,180,18,2,2,5
+E_BoarOfAsh,Ash Boar,Eleusis,Elite,640,40,110,140,400,17,2,6,10
+B_Triptolemos,"Triptolemos, First Ploughman",Eleusis,MiniBoss,1700,50,150,135,3000,18,2,16,26
+B_Demeter,"Demeter, Who Will Not Let Go",Eleusis,Boss,3600,60,220,150,9000,22,3,30,48

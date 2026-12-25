@@ -1,0 +1,17 @@
+Id,Name,Description
+I_Obol,Obol,"A small coin, worn smooth by tongues. The dead carry one to pay for the crossing. These were never spent."
+I_Kylix,Kylix,"A shallow drinking cup with a mended handle. Whoever mended it did it more than once, and with great care."
+I_UnspilledWine,Unspilled Wine,Wine poured out for a god who did not come. It has kept.
+I_BurntBread,Heel of Bread,"Burnt on the bottom. Restores a little health, slowly. You remember the taste, and nothing else about it."
+I_FuneralMask,Funeral Mask,"Beaten gold leaf, pressed over a stranger's face. The dead wear them so that someone will know them. Nobody has come to look."
+W_ShoreSword,Shore-Found Sword,It was lying at your hand when you woke. The grip is worn to fit someone. It might be you.
+W_HopliteSpear,Hoplite Spear,Held by the third man in the second row. He had a farm. He talked about it.
+W_ReapersSickles,Reaper's Sickles,"A pair, for a left-handed mother and a right-handed son. They worked the same row from both ends."
+W_PillarMaul,Pillar Maul,The drum of a column on an oak haft. The mason meant it for the temple's east side. It would have been the last one.
+W_LampStaff,Lampbearer's Staff,"Carried ahead of the initiates, down into the dark. The lampbearer was the only one who was never told what they would see."
+R_LampForTheDead,Lamp for the Dead,A rite of Eleusis. Slows the hollow dead who see it. They aren't afraid of the light. They think that somebody has come for them.
+R_Libation,Libation,The first and the last of the wine belong to Hestia. The rest is for whoever is thirsty. It does not ask which side they are on.
+K_Ember_Demeter,Ember of Demeter,"Warm, and heavier than it ought to be. Hold it to your ear, and there is a sound like a great many people waiting in a corridor."
+K_LastSheaf,The Last Sheaf,"Real wheat, still gold. She wrapped it like a child. Seed does nothing if it is never let go."
+K_Letter1,Letter: Demeter to Persephone,"It's getting cold up here, and I thought of you, and I realised that I have thought of you every time it has got cold. I hope you're eating. I hope he's kind. I never asked. Come up early this year, if you can."
+K_Stone1,Broken Stone,"One of nine. The names are cut small, to fit more in. Whoever carved it sharpened the chisel after every line."
