@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-02): Created blank C++ project AshesOfOlympus from the engine TP_Blank template (no Media/starter content), renamed to AshesOfOlympus; added project `.gitignore` entries.
+- 2026-12-25 (M0-02): `Build.bat AshesOfOlympusEditor Win64 Development` succeeded (7 actions); headless `UnrealEditor-Cmd` loaded the project (log: "Running engine for game: AshesOfOlympus", no fatal). The trailing `Quit` command timed out and was killed, so GUI opening was not separately observed.
+- Next: M0-03, `scripts/build.sh` using `$UE`.
+
 - 2026-12-25 (M0-01): On `dev`; Python 3.14.9 (and 3.12.10), Git 2.56.1.windows.1, Unreal 5.9.0 (changelist 61469031, Win64 VALID), MSVC 19.52.37032 all run from the terminal.
 - 2026-12-25 (M0-01): `python scripts/balance_check.py` exits 0 with 25 `ok` lines and no `BAD` lines.
 - 2026-12-25 (M0-01): UE is at `D:/Epic/UE_5.9` (set `UE` to that path); `scripts/lock.sh` does not exist yet, so the lock step was skipped as AGENTS.md allows.
