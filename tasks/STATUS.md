@@ -2,6 +2,9 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-06): `scripts/lock.sh` uses an atomic `.ashes.lock/` directory with an epoch stamp. Verified: second `take` refused (exit 1), a 4-hour-old lock is ignored and retaken, a 3h-1s lock is refused, `release` works.
+- Next: M0-07, `scripts/check.sh`.
+
 - 2026-12-25 (M0-05): `scripts/test.sh` builds first, runs `System.Ashes` with `-nullrhi`, and judges only the JSON report. Verified: passing exit 0 (1 test), zero tests exit 1, broken test exit 1 (`Fail System.Ashes.Sanity`).
 - 2026-12-25 (M0-05): A bare `RunTest Ashes` also matched 13 engine tests, so the default filter is the `System.Ashes` prefix instead of doc 05's starting point.
 - Next: M0-06, `scripts/lock.sh`.
