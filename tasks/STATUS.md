@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-07): `scripts/check.sh` runs build, tests, balance, data (`scripts/data_check.py`) and forbidden files (`scripts/forbidden_files.py`), stopping at first failure. Full run exits 0.
+- 2026-12-25 (M0-07): Forbidden check verified against staged fakes: ThirdParty path, 6 MB file, key-like filename and key-like content each refused (exit 1); clean staged set passes.
+- Next: M0-08, `scripts/backup.sh`.
+
 - 2026-12-25 (M0-06): `scripts/lock.sh` uses an atomic `.ashes.lock/` directory with an epoch stamp. Verified: second `take` refused (exit 1), a 4-hour-old lock is ignored and retaken, a 3h-1s lock is refused, `release` works.
 - Next: M0-07, `scripts/check.sh`.
 
