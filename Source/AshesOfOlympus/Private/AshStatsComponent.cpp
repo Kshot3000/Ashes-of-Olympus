@@ -15,13 +15,46 @@ void UAshStatsComponent::InitializeFromStats(int32 Vitality, int32 Endurance, in
 
 void UAshStatsComponent::InitializeWithMaxima(int32 InMaxHealth, int32 InMaxStamina, int32 InMaxFocus)
 {
+	InitializeWithMaxima(InMaxHealth, InMaxStamina, InMaxFocus, 0);
+}
+
+void UAshStatsComponent::InitializeWithMaxima(int32 InMaxHealth, int32 InMaxStamina, int32 InMaxFocus, int32 InMaxPoise)
+{
 	MaxHealth = FMath::Max(1, InMaxHealth);
 	MaxStamina = FMath::Max(1, InMaxStamina);
 	MaxFocus = FMath::Max(1, InMaxFocus);
+	MaxPoise = FMath::Max(0, InMaxPoise);
 	Health = (float)MaxHealth;
 	Stamina = (float)MaxStamina;
 	Focus = (float)MaxFocus;
+	Poise = (float)MaxPoise;
 	TimeSinceStaminaUse = 0.f;
+	TimeSincePoiseHit = PoiseRefillDelay;
+	StaggerRemaining = 0.f;
+	bIsBoss = false;
+	bStaggered = false;
+}
+
+void UAshStatsComponent::ApplyPoiseDamage(float Amount)
+{
+	if (Amount <= 0.f || MaxPoise <= 0)
+	{
+		return;
+	}
+	TimeSincePoiseHit = 0.f;
+	if (bStaggered)
+	{
+		Poise = 0.f;
+		return;
+	}
+	Poise = FMath::Max(0.f, Poise - Amount);
+	if (Poise <= 0.f)
+	{
+		Poise = 0.f;
+		bStaggered = true;
+		StaggerRemaining = bIsBoss ? BossStaggerDuration : NormalStaggerDuration;
+		OnStagger.Broadcast(StaggerRemaining);
+	}
 }
 
 bool UAshStatsComponent::TrySpendStamina(float Amount)
@@ -84,16 +117,39 @@ void UAshStatsComponent::Advance(float DeltaSeconds)
 		// stamina use, so the delay restarts.
 		Stamina = FMath::Max(0.f, Stamina - SprintDrainRate * DeltaSeconds);
 		TimeSinceStaminaUse = 0.f;
-		return;
 	}
-	const float TimeBefore = TimeSinceStaminaUse;
-	TimeSinceStaminaUse += DeltaSeconds;
-	// Only the part of this tick past the delay regens.
-	const float RegenTime = FMath::Max(0.f, TimeSinceStaminaUse - FMath::Max(TimeBefore, StaminaRegenDelay));
-	if (RegenTime > 0.f)
+	else
 	{
-		const float Rate = bGuarding ? GuardingStaminaRegenRate : StaminaRegenRate;
-		Stamina = FMath::Min((float)MaxStamina, Stamina + Rate * RegenTime);
+		const float TimeBefore = TimeSinceStaminaUse;
+		TimeSinceStaminaUse += DeltaSeconds;
+		// Only the part of this tick past the delay regens.
+		const float RegenTime = FMath::Max(0.f, TimeSinceStaminaUse - FMath::Max(TimeBefore, StaminaRegenDelay));
+		if (RegenTime > 0.f)
+		{
+			const float Rate = bGuarding ? GuardingStaminaRegenRate : StaminaRegenRate;
+			Stamina = FMath::Min((float)MaxStamina, Stamina + Rate * RegenTime);
+		}
+	}
+
+	// Poise runs on its own clock, independent of sprinting:
+	// the stagger counts down, then the pool refills in full
+	// once PoiseRefillDelay has passed with no hit. Refill
+	// waits for the stagger to end, but the clock itself
+	// keeps running from the last hit, hits included.
+	if (bStaggered)
+	{
+		StaggerRemaining -= DeltaSeconds;
+		if (StaggerRemaining <= 0.f)
+		{
+			StaggerRemaining = 0.f;
+			bStaggered = false;
+		}
+	}
+	TimeSincePoiseHit += DeltaSeconds;
+	if (!bStaggered && MaxPoise > 0 && Poise < (float)MaxPoise
+		&& TimeSincePoiseHit >= PoiseRefillDelay)
+	{
+		Poise = (float)MaxPoise;
 	}
 }
 
