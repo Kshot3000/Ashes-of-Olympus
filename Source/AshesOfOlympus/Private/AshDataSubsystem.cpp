@@ -175,6 +175,25 @@ bool ParseIntField(const FCsvTable& Table, const FCsvDataRow& Row, const TCHAR* 
 	return true;
 }
 
+bool ParseBoolField(const FCsvTable& Table, const FCsvDataRow& Row, const TCHAR* Column,
+	const TCHAR* SourceLabel, bool& OutValue, FString& OutError)
+{
+	const FString& Text = FieldOf(Table, Row, Column);
+	if (Text.Equals(TEXT("true"), ESearchCase::IgnoreCase))
+	{
+		OutValue = true;
+		return true;
+	}
+	if (Text.Equals(TEXT("false"), ESearchCase::IgnoreCase))
+	{
+		OutValue = false;
+		return true;
+	}
+	OutError = FString::Printf(TEXT("%s:%d: bad bool for '%s': '%s'"),
+		SourceLabel, Row.LineNumber, Column, *Text);
+	return false;
+}
+
 // Record a row's Id, refusing empty and duplicate Ids with a clear error.
 bool ClaimId(TMap<FName, int32>& SeenLines, const FString& IdText, int32 LineNumber,
 	const TCHAR* SourceLabel, FName& OutId, FString& OutError)
@@ -215,6 +234,7 @@ void UAshDataSubsystem::Deinitialize()
 {
 	Weapons.Reset();
 	Enemies.Reset();
+	Moves.Reset();
 	LastError.Reset();
 }
 
@@ -238,6 +258,13 @@ bool UAshDataSubsystem::LoadAll()
 		UE_LOG(LogAshData, Error, TEXT("UAshDataSubsystem: %s"), *LastError);
 		return false;
 	}
+	TArray<FAshMoveRow> LoadedMoves;
+	if (!LoadMovesFromFile(FPaths::Combine(DataDir, TEXT("moves.csv")), LoadedMoves, Error))
+	{
+		LastError = Error;
+		UE_LOG(LogAshData, Error, TEXT("UAshDataSubsystem: %s"), *LastError);
+		return false;
+	}
 
 	Weapons.Reset();
 	for (const FAshWeaponRow& Row : LoadedWeapons)
@@ -248,6 +275,11 @@ bool UAshDataSubsystem::LoadAll()
 	for (const FAshEnemyRow& Row : LoadedEnemies)
 	{
 		Enemies.Add(Row.Id, Row);
+	}
+	Moves.Reset();
+	for (const FAshMoveRow& Row : LoadedMoves)
+	{
+		Moves.Add(Row.Id, Row);
 	}
 	return true;
 }
@@ -345,6 +377,94 @@ bool UAshDataSubsystem::ParseEnemies(const FString& CsvText, TArray<FAshEnemyRow
 	return true;
 }
 
+bool UAshDataSubsystem::ParseMoves(const FString& CsvText, TArray<FAshMoveRow>& OutRows, FString& OutError)
+{
+	OutRows.Reset();
+	OutError.Reset();
+
+	FCsvTable Table;
+	static const TArray<const TCHAR*> Required = {
+		TEXT("Id"), TEXT("Owner"), TEXT("Name"), TEXT("AnimTag"), TEXT("WindUp"),
+		TEXT("Active"), TEXT("Recovery"), TEXT("CancelAt"), TEXT("DamageMult"),
+		TEXT("PoiseDamage"), TEXT("StaminaCost"), TEXT("MinRange"), TEXT("MaxRange"),
+		TEXT("Cooldown"), TEXT("CanBeGuarded"), TEXT("CanBeParried")};
+	if (!BuildCsvTable(CsvText, TEXT("moves.csv"), Required, Table, OutError))
+	{
+		return false;
+	}
+
+	TArray<FAshMoveRow> Parsed;
+	TMap<FName, int32> SeenLines;
+	for (const FCsvDataRow& Row : Table.Rows)
+	{
+		FAshMoveRow ParsedRow;
+		if (!ClaimId(SeenLines, FieldOf(Table, Row, TEXT("Id")), Row.LineNumber,
+				TEXT("moves.csv"), ParsedRow.Id, OutError))
+		{
+			return false;
+		}
+		ParsedRow.Owner = FieldOf(Table, Row, TEXT("Owner"));
+		if (!ParsedRow.Owner.Equals(TEXT("Player"), ESearchCase::IgnoreCase)
+			&& !ParsedRow.Owner.Equals(TEXT("Enemy"), ESearchCase::IgnoreCase))
+		{
+			OutError = FString::Printf(TEXT("moves.csv:%d: bad value for 'Owner': '%s' (expected Player or Enemy)"),
+				Row.LineNumber, *ParsedRow.Owner);
+			return false;
+		}
+		ParsedRow.Name = FieldOf(Table, Row, TEXT("Name"));
+		ParsedRow.AnimTag = FName(*FieldOf(Table, Row, TEXT("AnimTag")));
+		if (!ParseFloatField(Table, Row, TEXT("WindUp"), TEXT("moves.csv"), ParsedRow.WindUp, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("Active"), TEXT("moves.csv"), ParsedRow.Active, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("Recovery"), TEXT("moves.csv"), ParsedRow.Recovery, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("CancelAt"), TEXT("moves.csv"), ParsedRow.CancelAt, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("DamageMult"), TEXT("moves.csv"), ParsedRow.DamageMult, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("PoiseDamage"), TEXT("moves.csv"), ParsedRow.PoiseDamage, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("StaminaCost"), TEXT("moves.csv"), ParsedRow.StaminaCost, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("MinRange"), TEXT("moves.csv"), ParsedRow.MinRange, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("MaxRange"), TEXT("moves.csv"), ParsedRow.MaxRange, OutError)
+			|| !ParseFloatField(Table, Row, TEXT("Cooldown"), TEXT("moves.csv"), ParsedRow.Cooldown, OutError)
+			|| !ParseBoolField(Table, Row, TEXT("CanBeGuarded"), TEXT("moves.csv"), ParsedRow.bCanBeGuarded, OutError)
+			|| !ParseBoolField(Table, Row, TEXT("CanBeParried"), TEXT("moves.csv"), ParsedRow.bCanBeParried, OutError))
+		{
+			return false;
+		}
+
+		// Enemy moves need a visible wind-up of at least 0.4 seconds so
+		// the player can see them coming (document 02, pillars and
+		// data tests). Player moves have no such floor.
+		if (ParsedRow.Owner.Equals(TEXT("Enemy"), ESearchCase::IgnoreCase)
+			&& ParsedRow.WindUp < 0.4f)
+		{
+			OutError = FString::Printf(
+				TEXT("moves.csv:%d: enemy WindUp %s is under 0.40 for Id '%s'"),
+				Row.LineNumber, *FieldOf(Table, Row, TEXT("WindUp")), *FieldOf(Table, Row, TEXT("Id")));
+			return false;
+		}
+
+		if (ParsedRow.WindUp < 0.f || ParsedRow.Active <= 0.f || ParsedRow.Recovery < 0.f
+			|| ParsedRow.CancelAt < 0.f || ParsedRow.DamageMult <= 0.f
+			|| ParsedRow.PoiseDamage < 0.f || ParsedRow.StaminaCost < 0.f
+			|| ParsedRow.MinRange < 0.f || ParsedRow.MaxRange < ParsedRow.MinRange
+			|| ParsedRow.Cooldown < 0.f)
+		{
+			OutError = FString::Printf(
+				TEXT("moves.csv:%d: out-of-range value for Id '%s' (times, damage and ranges must be non-negative, Active and DamageMult positive, MaxRange at least MinRange)"),
+				Row.LineNumber, *FieldOf(Table, Row, TEXT("Id")));
+			return false;
+		}
+		if (ParsedRow.CancelAt > ParsedRow.WindUp + ParsedRow.Active + ParsedRow.Recovery)
+		{
+			OutError = FString::Printf(
+				TEXT("moves.csv:%d: CancelAt %s is after the end of move Id '%s'"),
+				Row.LineNumber, *FieldOf(Table, Row, TEXT("CancelAt")), *FieldOf(Table, Row, TEXT("Id")));
+			return false;
+		}
+		Parsed.Add(ParsedRow);
+	}
+	OutRows = MoveTemp(Parsed);
+	return true;
+}
+
 bool UAshDataSubsystem::LoadWeaponsFromFile(const FString& Path, TArray<FAshWeaponRow>& OutRows, FString& OutError)
 {
 	OutRows.Reset();
@@ -367,6 +487,18 @@ bool UAshDataSubsystem::LoadEnemiesFromFile(const FString& Path, TArray<FAshEnem
 		return false;
 	}
 	return ParseEnemies(CsvText, OutRows, OutError);
+}
+
+bool UAshDataSubsystem::LoadMovesFromFile(const FString& Path, TArray<FAshMoveRow>& OutRows, FString& OutError)
+{
+	OutRows.Reset();
+	OutError.Reset();
+	FString CsvText;
+	if (!LoadCsvFile(Path, CsvText, OutError))
+	{
+		return false;
+	}
+	return ParseMoves(CsvText, OutRows, OutError);
 }
 
 bool UAshDataSubsystem::LoadWeaponsFromText(const FString& CsvText)
@@ -407,6 +539,25 @@ bool UAshDataSubsystem::LoadEnemiesFromText(const FString& CsvText)
 	return true;
 }
 
+bool UAshDataSubsystem::LoadMovesFromText(const FString& CsvText)
+{
+	TArray<FAshMoveRow> Parsed;
+	FString Error;
+	if (!ParseMoves(CsvText, Parsed, Error))
+	{
+		LastError = Error;
+		UE_LOG(LogAshData, Error, TEXT("UAshDataSubsystem: %s"), *LastError);
+		return false;
+	}
+	Moves.Reset();
+	for (const FAshMoveRow& Row : Parsed)
+	{
+		Moves.Add(Row.Id, Row);
+	}
+	LastError.Reset();
+	return true;
+}
+
 bool UAshDataSubsystem::FindWeapon(FName Id, FAshWeaponRow& OutRow) const
 {
 	const FAshWeaponRow* Found = Weapons.Find(Id);
@@ -421,6 +572,17 @@ bool UAshDataSubsystem::FindWeapon(FName Id, FAshWeaponRow& OutRow) const
 bool UAshDataSubsystem::FindEnemy(FName Id, FAshEnemyRow& OutRow) const
 {
 	const FAshEnemyRow* Found = Enemies.Find(Id);
+	if (Found == nullptr)
+	{
+		return false;
+	}
+	OutRow = *Found;
+	return true;
+}
+
+bool UAshDataSubsystem::FindMove(FName Id, FAshMoveRow& OutRow) const
+{
+	const FAshMoveRow* Found = Moves.Find(Id);
 	if (Found == nullptr)
 	{
 		return false;

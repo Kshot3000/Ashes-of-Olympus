@@ -1,0 +1,8 @@
+Id,Owner,Name,AnimTag,WindUp,Active,Recovery,CancelAt,DamageMult,PoiseDamage,StaminaCost,MinRange,MaxRange,Cooldown,CanBeGuarded,CanBeParried
+M_SwordLight1,Player,Sword light 1,SwordLight1,0.35,0.12,0.45,0.60,1.00,20,14,0,200,0,true,true
+M_SwordLight2,Player,Sword light 2,SwordLight2,0.28,0.12,0.45,0.53,1.05,20,14,0,200,0,true,true
+M_SwordLight3,Player,Sword light 3,SwordLight3,0.40,0.14,0.60,0.80,1.20,26,16,0,200,0,true,true
+M_SwordHeavy,Player,Sword heavy,SwordHeavy,0.55,0.14,0.65,0.95,1.50,38,22,0,200,0,true,true
+M_SwordHeavyCharged,Player,Sword heavy charged,SwordHeavyCharged,1.15,0.16,0.70,1.60,2.30,65,30,0,200,0,true,true
+M_RunningAttack,Player,Running attack,RunningAttack,0.32,0.14,0.60,0.80,1.15,24,18,0,200,0,true,true
+M_JumpAttack,Player,Jump attack,JumpAttack,0.00,0.18,0.55,0.35,1.40,40,20,0,200,0,true,true

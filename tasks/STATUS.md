@@ -2,7 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
-- 2026-12-25 (M1-02): Added `UAshDataSubsystem` (`Public/AshDataSubsystem.h`, `Private/AshDataSubsystem.cpp`) with `FAshWeaponRow`/`FAshEnemyRow` and a quote-aware CSV parser. Missing column, duplicate Id, bad number, empty Id, short row and missing file each return a clear error naming file, line, column and value; `LoadAll` stores rows by Id for `FindWeapon`/`FindEnemy`.
+- 2026-12-25 (M1-03): Added `Data/moves.csv` with the seven attacks from document 02 (jump attack encoded as WindUp 0.00 / CancelAt 0.35, i.e. "in air" / "landing + 0.35") and `FAshMoveRow` in `UAshDataSubsystem`, with `ParseMoves`/`LoadMovesFromFile`/`LoadMovesFromText`/`FindMove` wired into `LoadAll`. Enemy wind-ups under 0.4 are refused with file, line, column and value; player wind-ups have no floor, and `Owner` must be Player or Enemy.
+- 2026-12-25 (M1-03): Tests first: build failed on missing `FAshMoveRow`/`ParseMoves`, then passed. New `System.Ashes.Data.Moves.Parse` (enemy 0.39 refused, 0.40 accepted, player 0.28 accepted, plus missing/duplicate/bad-number/bad-bool/unknown-Owner errors) and `System.Ashes.Data.Moves.Files` (real file: 7 moves, exact table values, `FindMove`).
+- 2026-12-25 (M1-03): Verified: `UE="D:/Epic/UE_5.9" bash scripts/test.sh` — 11 passed; `scripts/check.sh` — all ok (build, tests, balance, data: 12 CSVs, forbidden files).
+- Next: M1-04, `UAshStatsComponent`.
 - 2026-12-25 (M1-02): Tests first: build failed on missing `AshDataSubsystem.h`, then `Data.Files` failed on `NewObject` with an invalid Outer (subsystem is `Within = GameInstance`), fixed by giving it a `UGameInstance` outer. Real-file test loads 7 weapons and 10 enemies, including quoted names with commas.
 - 2026-12-25 (M1-02): Verified: `UE="D:/Epic/UE_5.9" bash scripts/test.sh` — 9 passed; `scripts/check.sh` — all ok (build, tests, balance, data, forbidden files).
 - Next: M1-03, `Data/moves.csv` from the attack table and `FAshMoveRow`.

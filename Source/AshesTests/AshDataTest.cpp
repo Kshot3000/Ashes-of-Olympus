@@ -202,3 +202,143 @@ bool FAshDataFilesTest::RunTest(const FString& Parameters)
 	}
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshMovesParseTest,
+	"System.Ashes.Data.Moves.Parse",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter);
+
+bool FAshMovesParseTest::RunTest(const FString& Parameters)
+{
+	const TCHAR* MoveHeader =
+		TEXT("Id,Owner,Name,AnimTag,WindUp,Active,Recovery,CancelAt,DamageMult,PoiseDamage,StaminaCost,MinRange,MaxRange,Cooldown,CanBeGuarded,CanBeParried");
+
+	// A good file parses: a fast player light and a slower enemy move,
+	// with every numeric field landing where it belongs.
+	TArray<FAshMoveRow> Rows;
+	FString Error;
+	const FString Csv = FString(MoveHeader) +
+		TEXT("\nM_SwordLight2,Player,Sword light 2,SwordLight2,0.28,0.12,0.45,0.53,1.05,20,14,0,200,0,true,true\n") +
+		TEXT("M_HuskSwipe,Enemy,Shore Husk swipe,HuskSwipe,0.50,0.15,0.60,0.80,0.90,15,0,0,160,0,true,false\n");
+	TestTrue(TEXT("Good moves CSV parses"), UAshDataSubsystem::ParseMoves(Csv, Rows, Error));
+	TestEqual(TEXT("No error on good moves CSV"), Error, FString());
+	TestEqual(TEXT("Two moves parsed"), Rows.Num(), 2);
+	if (Rows.Num() == 2)
+	{
+		TestEqual(TEXT("First move Id"), Rows[0].Id, FName(TEXT("M_SwordLight2")));
+		TestEqual(TEXT("First move Owner"), Rows[0].Owner, FString(TEXT("Player")));
+		TestEqual(TEXT("First move WindUp"), Rows[0].WindUp, 0.28f, 1e-4f);
+		TestEqual(TEXT("First move CancelAt"), Rows[0].CancelAt, 0.53f, 1e-4f);
+		TestEqual(TEXT("First move DamageMult"), Rows[0].DamageMult, 1.05f, 1e-4f);
+		TestEqual(TEXT("First move PoiseDamage"), Rows[0].PoiseDamage, 20.f, 1e-4f);
+		TestEqual(TEXT("First move StaminaCost"), Rows[0].StaminaCost, 14.f, 1e-4f);
+		TestEqual(TEXT("Second move Owner"), Rows[1].Owner, FString(TEXT("Enemy")));
+		TestEqual(TEXT("Second move WindUp"), Rows[1].WindUp, 0.50f, 1e-4f);
+		TestFalse(TEXT("Second move not parriable"), Rows[1].bCanBeParried);
+	}
+
+	// An enemy wind-up under 0.4 is refused, naming file, line, column
+	// and value. The same wind-up on a player move is fine (see above).
+	TArray<FAshMoveRow> FastEnemyRows;
+	FString FastEnemyError;
+	const FString FastEnemy = FString(MoveHeader) +
+		TEXT("\nM_HuskSwipe,Enemy,Shore Husk swipe,HuskSwipe,0.39,0.15,0.60,0.80,0.90,15,0,0,160,0,true,false\n");
+	TestFalse(TEXT("Enemy wind-up 0.39 refused"), UAshDataSubsystem::ParseMoves(FastEnemy, FastEnemyRows, FastEnemyError));
+	TestTrue(TEXT("Enemy wind-up error names WindUp and value"),
+		FastEnemyError.Contains(TEXT("WindUp")) && FastEnemyError.Contains(TEXT("0.39")));
+	TestTrue(TEXT("Enemy wind-up error names the file and line"),
+		FastEnemyError.Contains(TEXT("moves.csv")) && FastEnemyError.Contains(TEXT(":2:")));
+	TestEqual(TEXT("No rows kept on fast enemy wind-up"), FastEnemyRows.Num(), 0);
+
+	// Exactly 0.4 is the floor, so it passes for an enemy.
+	TArray<FAshMoveRow> EdgeRows;
+	FString EdgeError;
+	const FString Edge = FString(MoveHeader) +
+		TEXT("\nM_HuskSwipe,Enemy,Shore Husk swipe,HuskSwipe,0.40,0.15,0.60,0.80,0.90,15,0,0,160,0,true,false\n");
+	TestTrue(TEXT("Enemy wind-up 0.40 accepted"), UAshDataSubsystem::ParseMoves(Edge, EdgeRows, EdgeError));
+
+	// Missing column, duplicate Id, bad number, bad bool and unknown
+	// Owner are each clear errors, as with weapons and enemies.
+	TArray<FAshMoveRow> MissingRows;
+	FString MissingError;
+	const FString NoCancel =
+		FString(TEXT("Id,Owner,Name,AnimTag,WindUp,Active,Recovery,DamageMult,PoiseDamage,StaminaCost,MinRange,MaxRange,Cooldown,CanBeGuarded,CanBeParried\n")) +
+		TEXT("M_SwordLight1,Player,Sword light 1,SwordLight1,0.35,0.12,0.45,1.00,20,14,0,200,0,true,true\n");
+	TestFalse(TEXT("Missing CancelAt column refused"), UAshDataSubsystem::ParseMoves(NoCancel, MissingRows, MissingError));
+	TestTrue(TEXT("Missing column error names CancelAt"), MissingError.Contains(TEXT("CancelAt")));
+
+	TArray<FAshMoveRow> DupRows;
+	FString DupError;
+	const FString Duplicate = FString(MoveHeader) +
+		TEXT("\nM_SwordLight1,Player,Sword light 1,SwordLight1,0.35,0.12,0.45,0.60,1.00,20,14,0,200,0,true,true\n") +
+		TEXT("M_SwordLight1,Player,Sword light 1,SwordLight1,0.35,0.12,0.45,0.60,1.00,20,14,0,200,0,true,true\n");
+	TestFalse(TEXT("Duplicate move Id refused"), UAshDataSubsystem::ParseMoves(Duplicate, DupRows, DupError));
+	TestTrue(TEXT("Duplicate error names the Id"), DupError.Contains(TEXT("duplicate Id")) && DupError.Contains(TEXT("M_SwordLight1")));
+
+	TArray<FAshMoveRow> BadRows;
+	FString BadError;
+	const FString BadNumber = FString(MoveHeader) +
+		TEXT("\nM_SwordLight1,Player,Sword light 1,SwordLight1,soon,0.12,0.45,0.60,1.00,20,14,0,200,0,true,true\n");
+	TestFalse(TEXT("Bad WindUp number refused"), UAshDataSubsystem::ParseMoves(BadNumber, BadRows, BadError));
+	TestTrue(TEXT("Bad number error names column and value"),
+		BadError.Contains(TEXT("bad number")) && BadError.Contains(TEXT("'WindUp'")) && BadError.Contains(TEXT("soon")));
+
+	TArray<FAshMoveRow> BadBoolRows;
+	FString BadBoolError;
+	const FString BadBool = FString(MoveHeader) +
+		TEXT("\nM_SwordLight1,Player,Sword light 1,SwordLight1,0.35,0.12,0.45,0.60,1.00,20,14,0,200,0,yes,true\n");
+	TestFalse(TEXT("Bad bool refused"), UAshDataSubsystem::ParseMoves(BadBool, BadBoolRows, BadBoolError));
+	TestTrue(TEXT("Bad bool error names the column"), BadBoolError.Contains(TEXT("'CanBeGuarded'")));
+
+	TArray<FAshMoveRow> BadOwnerRows;
+	FString BadOwnerError;
+	const FString BadOwner = FString(MoveHeader) +
+		TEXT("\nM_SwordLight1,Nobody,Sword light 1,SwordLight1,0.35,0.12,0.45,0.60,1.00,20,14,0,200,0,true,true\n");
+	TestFalse(TEXT("Unknown Owner refused"), UAshDataSubsystem::ParseMoves(BadOwner, BadOwnerRows, BadOwnerError));
+	TestTrue(TEXT("Unknown Owner error names the value"), BadOwnerError.Contains(TEXT("Nobody")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshMovesFilesTest,
+	"System.Ashes.Data.Moves.Files",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter);
+
+bool FAshMovesFilesTest::RunTest(const FString& Parameters)
+{
+	// The real file loads: the seven attacks from document 02.
+	const FString MovesPath = FPaths::ProjectDir() / TEXT("Data/moves.csv");
+	TArray<FAshMoveRow> Moves;
+	FString Error;
+	TestTrue(TEXT("Data/moves.csv loads"), UAshDataSubsystem::LoadMovesFromFile(MovesPath, Moves, Error));
+	TestEqual(TEXT("Seven moves in Data/moves.csv"), Moves.Num(), 7);
+	if (Moves.Num() == 7)
+	{
+		TestEqual(TEXT("Sword light 1 WindUp from file"), Moves[0].WindUp, 0.35f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 Active from file"), Moves[0].Active, 0.12f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 Recovery from file"), Moves[0].Recovery, 0.45f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 CancelAt from file"), Moves[0].CancelAt, 0.60f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 DamageMult from file"), Moves[0].DamageMult, 1.00f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 PoiseDamage from file"), Moves[0].PoiseDamage, 20.f, 1e-4f);
+		TestEqual(TEXT("Sword light 1 StaminaCost from file"), Moves[0].StaminaCost, 14.f, 1e-4f);
+		TestEqual(TEXT("Charged heavy DamageMult from file"), Moves[4].DamageMult, 2.30f, 1e-4f);
+		TestEqual(TEXT("Charged heavy PoiseDamage from file"), Moves[4].PoiseDamage, 65.f, 1e-4f);
+		TestEqual(TEXT("Jump attack WindUp is in air (0)"), Moves[6].WindUp, 0.f, 1e-4f);
+		TestEqual(TEXT("Jump attack CancelAt is landing + 0.35"), Moves[6].CancelAt, 0.35f, 1e-4f);
+		TestEqual(TEXT("Jump attack DamageMult from file"), Moves[6].DamageMult, 1.40f, 1e-4f);
+	}
+
+	// LoadAll stores moves for lookup by Id.
+	UGameInstance* GameInstance = NewObject<UGameInstance>();
+	UAshDataSubsystem* Data = NewObject<UAshDataSubsystem>(GameInstance);
+	TestTrue(TEXT("Subsystem instance created"), Data != nullptr);
+	if (Data != nullptr)
+	{
+		TestTrue(TEXT("LoadAll succeeds"), Data->LoadAll());
+		FAshMoveRow Move;
+		TestTrue(TEXT("FindMove finds M_SwordHeavyCharged"), Data->FindMove(TEXT("M_SwordHeavyCharged"), Move));
+		TestEqual(TEXT("Found move WindUp"), Move.WindUp, 1.15f, 1e-4f);
+		FAshMoveRow Unknown;
+		TestFalse(TEXT("FindMove refuses unknown Id"), Data->FindMove(TEXT("M_Nope"), Unknown));
+		TestEqual(TEXT("Move count stored"), Data->GetMoves().Num(), 7);
+	}
+	return true;
+}
