@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-10): `scripts/shots.sh` builds `Content/Ashes/L_Shots` if missing (via `Tools/editor/make_shots_level.py`), starts the GUI editor on card B, and `Tools/editor/capture_shots_mcp.py` frames each `SHOT_` camera from the level builder's `CAMERAS` table and saves `reports/shots/<name>.png`.
+- 2026-12-25 (M0-10): Verified: `shots.sh` exits 0 and writes SHOT_A (front view) and SHOT_B (high diagonal view), both showing the lit cube on the plane; camera transforms read back exactly as set.
+- Next: M0-11, model + editor together for an hour.
+
 - 2026-12-25 (M0-09): Enabled `ModelContextProtocol` + `AllToolsets` in the `.uproject`; editor on `-graphicsadapter=1` answered MCP `initialize` (unreal-mcp 5.9.0). Steps written in `docs/07_EDITOR_ACCESS.md`.
 - 2026-12-25 (M0-09): Via MCP, placed an actor with a 400 cm cube at z=1500 and captured a 1280x722 PNG showing the dark cube over the template checkerboard ground. `hermes mcp add unreal` connected (4 tools); `hermes mcp list` shows it enabled. This session does not expose the new `mcp_*` tools yet; they appear in a new session.
 - Next: M0-10, `scripts/shots.sh`.
