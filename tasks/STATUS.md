@@ -2,6 +2,11 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M1-01): Added `UAshMath` (`Public/AshMath.h`, `Private/AshMath.cpp`) with every document 02 formula: scaling curve, health/stamina/equip load/focus, obols, affliction, attack, damage, guard stamina and protection, dodge load class, Kylix, hit-stop, critical/backstab. `AshesTests` now depends on `AshesOfOlympus`.
+- 2026-12-25 (M1-01): Tests first: build failed on missing `AshMath.h`, then 5 of 6 passed; `AttackAndDamage` caught a test bug (both stats fed the gained stat, double-counting scaling vs `balance_check.py`'s better-stat-only model) and now matches Shore Husk, Coin-Eater and Planted One exactly.
+- 2026-12-25 (M1-01): Verified: `UE="D:/Epic/UE_5.9" bash scripts/test.sh` — 6 passed; `scripts/check.sh` — all ok (build, tests, balance, data, forbidden files).
+- Next: M1-02, `UAshDataSubsystem` loading weapons and enemies from CSV.
+
 - 2026-12-25 (BUG-001): `make_shots_level.py` now passes `unreal.Rotator` by name (`pitch=`, `yaw=`, `roll=`) so the sun points down, destroys every actor on rebuild (was only `SHOT_`, duplicating ground/cube/lights), and drops the point lamp whose bulb icon floated in frame. `capture_shots_mcp.py` uses `SceneCaptureToolset.CaptureEditorViewport` (viewport only) instead of `CaptureEditorImage` (whole editor window); `shots.sh` always rebuilds `L_Shots`.
 - 2026-12-25 (BUG-001): Verified: rebuilt the level twice, exactly 5 actors each time; `UE="D:/Epic/UE_5.9" bash scripts/shots.sh` exits 0 with SHOT_A and SHOT_B at 1014x550, opened both — front view and high diagonal, lit checkerboard cube standing on the plane with a shadow, no menus/panels. `scripts/check.sh` all ok.
 - Next: no more listed bugs; M1 only when Kshot writes in DIRECTION that M0 passed.
