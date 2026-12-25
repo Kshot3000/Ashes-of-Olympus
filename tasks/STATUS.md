@@ -1,7 +1,5 @@
 # Status
 
-MILESTONE READY FOR KSHOT
-
 Newest at the top. Keep the last 20 entries and delete older ones.
 
 - 2026-12-25 (BUG-001): `make_shots_level.py` now passes `unreal.Rotator` by name (`pitch=`, `yaw=`, `roll=`) so the sun points down, destroys every actor on rebuild (was only `SHOT_`, duplicating ground/cube/lights), and drops the point lamp whose bulb icon floated in frame. `capture_shots_mcp.py` uses `SceneCaptureToolset.CaptureEditorViewport` (viewport only) instead of `CaptureEditorImage` (whole editor window); `shots.sh` always rebuilds `L_Shots`.
