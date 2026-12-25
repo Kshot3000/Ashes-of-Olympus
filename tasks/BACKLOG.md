@@ -14,7 +14,7 @@ Work from the top. Each task is meant to fit in one session. **Check** is what m
 - [x] **M0-08** Write `scripts/backup.sh`. The target drive comes from a variable. *Check: restore into an empty folder, and the project opens.*
 - [x] **M0-09** Turn on Unreal MCP, connect it to Hermes, and write the steps in `docs/07_EDITOR_ACCESS.md`. *Check: the agent places a cube and describes a screenshot of it.*
 - [x] **M0-10** Write `scripts/shots.sh`, which saves one image from each `SHOT_` camera on card B. *Check: two cameras give two correct images.*
-- [ ] **M0-11** Run the model and the editor together for an hour. Log both cards' memory each minute. *Check: neither runs out. Put the numbers in STATUS.*
+- [x] **M0-11** Run the model and the editor together for an hour. Log both cards' memory each minute. *Check: neither runs out. Put the numbers in STATUS.*
 
 ## M1: The grey box
 

@@ -1,6 +1,11 @@
 # Status
 
+MILESTONE READY FOR KSHOT
+
 Newest at the top. Keep the last 20 entries and delete older ones.
+
+- 2026-12-25 (M0-11): `scripts/curun.sh` kept the GUI editor open on `-graphicsadapter=1` for an hour; 61 samples in `reports/curun.log` (11:25:55 to 12:26:08). Peak GPU0: 1761 MiB of 24576 MiB (47% util); peak GPU1: 21829 MiB of 24576 MiB (99% util). Neither card ran out; model on 18434 still healthy after the run. Note: the model actually runs on CUDA1, so editor and model shared GPU1.
+- Next: M1, only when Kshot writes in DIRECTION that M0 passed.
 
 - 2026-12-25 (M0-10): `scripts/shots.sh` builds `Content/Ashes/L_Shots` if missing (via `Tools/editor/make_shots_level.py`), starts the GUI editor on card B, and `Tools/editor/capture_shots_mcp.py` frames each `SHOT_` camera from the level builder's `CAMERAS` table and saves `reports/shots/<name>.png`.
 - 2026-12-25 (M0-10): Verified: `shots.sh` exits 0 and writes SHOT_A (front view) and SHOT_B (high diagonal view), both showing the lit cube on the plane; camera transforms read back exactly as set.
