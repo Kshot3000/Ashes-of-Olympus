@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-05): `scripts/test.sh` builds first, runs `System.Ashes` with `-nullrhi`, and judges only the JSON report. Verified: passing exit 0 (1 test), zero tests exit 1, broken test exit 1 (`Fail System.Ashes.Sanity`).
+- 2026-12-25 (M0-05): A bare `RunTest Ashes` also matched 13 engine tests, so the default filter is the `System.Ashes` prefix instead of doc 05's starting point.
+- Next: M0-06, `scripts/lock.sh`.
+
 - 2026-12-25 (M0-04): Added `AshesTests` runtime module (registered in the `.uproject`) with one automation test, `System.Ashes.Sanity`. Editor build succeeded.
 - 2026-12-25 (M0-04): Ran it headless with `-ExecCmds="Automation RunTest System.Ashes.Sanity;Quit"`; the JSON report shows succeeded 1, failed 0 (GUI test list itself not separately opened).
 - Next: M0-05, `scripts/test.sh`.
