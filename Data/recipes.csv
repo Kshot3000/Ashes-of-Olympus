@@ -1,0 +1,7 @@
+Id,Makes,Count,Material1,Amount1,Material2,Amount2,FoundAt
+K_FirePot,I_FirePot,2,M_Resin,1,M_ClayShard,1,With the crafting kit
+K_ThrowingKnives,I_ThrowingKnives,4,M_BoneSplinter,2,,,With the crafting kit
+K_Antidote,I_Antidote,1,M_BitterRoot,1,M_AshHoney,1,With the crafting kit
+K_VenomPot,I_VenomPot,2,M_BitterRoot,2,M_ClayShard,1,Eleusis: a family tomb
+K_WoundSalve,I_WoundSalve,1,M_AshHoney,1,M_Linen,1,Eleusis: The Outer Court
+K_HoneyCake,I_HoneyCake,1,M_AshHoney,2,M_DeadWheat,2,Eleusis: The Threshing Barn

@@ -1,7 +1,8 @@
-Id,Name,Class,Base,StrScale,SkillScale,DevScale,TimeMult,PoiseMult,StaminaMult,ReachM,Weight,Where
-W_ShoreSword,Shore-Found Sword,Sword,95,0.30,0.30,0.00,1.00,1.00,1.00,1.6,4.0,Start
-W_HopliteSpear,Hoplite Spear,Spear,88,0.20,0.40,0.00,1.05,0.90,1.00,2.4,5.0,Eleusis road
-W_ReapersSickles,Reaper's Sickles,Twinblades,62,0.10,0.55,0.00,0.78,0.60,0.75,1.3,3.5,Eleusis barns
-W_PillarMaul,Pillar Maul,Hammer,150,0.65,0.00,0.00,1.45,1.90,1.50,1.9,14.0,Eleusis quarry
-W_NotchedAxe,Notched Axe,Axe,118,0.45,0.15,0.00,1.18,1.35,1.20,1.6,7.5,Ten-Year Field
-W_LampStaff,Lampbearer's Staff,Staff,60,0.10,0.10,0.60,1.05,0.70,0.90,1.8,3.0,Telesterion
+Id,Name,Class,Base,StrScale,SkillScale,DevScale,CunScale,TimeMult,PoiseMult,StaminaMult,ReachM,Weight,Where
+W_ShoreSword,Shore-Found Sword,Sword,95,0.30,0.30,0.00,0.00,1.00,1.00,1.00,1.6,4.0,Start
+W_HopliteSpear,Hoplite Spear,Spear,88,0.20,0.40,0.00,0.00,1.05,0.90,1.00,2.4,5.0,Eleusis road
+W_ReapersSickles,Reaper's Sickles,Twinblades,62,0.10,0.55,0.00,0.00,0.78,0.60,0.75,1.3,3.5,Eleusis barns
+W_PillarMaul,Pillar Maul,Hammer,150,0.65,0.00,0.00,0.00,1.45,1.90,1.50,1.9,14.0,Eleusis quarry
+W_NotchedAxe,Notched Axe,Axe,118,0.45,0.15,0.00,0.00,1.18,1.35,1.20,1.6,7.5,Ten-Year Field
+W_LampStaff,Lampbearer's Staff,Staff,60,0.10,0.10,0.60,0.30,1.05,0.70,0.90,1.8,3.0,Telesterion
+W_OliveAxe,Olive-Cutter's Axe,Axe,112,0.42,0.15,0.00,0.00,1.15,1.30,1.20,1.5,7.0,Eleusis: the family tomb

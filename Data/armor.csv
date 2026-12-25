@@ -1,0 +1,13 @@
+Id,Name,Set,Slot,Type,Protection,Poise,Weight,DyePart,Where
+A_Shroud_Head,Shroud Hood,Shroud,Head,Light,0.015,1,1.0,Cloth,Start
+A_Shroud_Chest,Shroud Wrappings,Shroud,Chest,Light,0.035,3,2.5,Cloth,Start
+A_Shroud_Hands,Shroud Bindings,Shroud,Hands,Light,0.010,1,1.0,Cloth,Start
+A_Shroud_Legs,Shroud Skirt,Shroud,Legs,Light,0.020,1,1.5,Cloth,Start
+A_Bronze_Head,Sacred Way Helmet,Sacred Way Bronze,Head,Medium,0.040,5,3.0,Crest,Eleusis: The Sacred Way
+A_Bronze_Chest,Sacred Way Cuirass,Sacred Way Bronze,Chest,Medium,0.085,13,7.0,Cloak,Eleusis: The Sacred Way
+A_Bronze_Hands,Sacred Way Bracers,Sacred Way Bronze,Hands,Medium,0.025,3,2.0,Wrap,Eleusis: The Sacred Way
+A_Bronze_Legs,Sacred Way Greaves,Sacred Way Bronze,Legs,Medium,0.045,5,4.0,Skirt,Eleusis: The Outer Court
+A_Plough_Head,Ploughman's Helm,Ploughman's Plate,Head,Heavy,0.065,11,5.0,Wrap,Eleusis: The Ploughman's Field
+A_Plough_Chest,Ploughman's Plate,Ploughman's Plate,Chest,Heavy,0.130,27,14.0,Apron,Eleusis: The Ploughman's Field
+A_Plough_Hands,Ploughman's Gauntlets,Ploughman's Plate,Hands,Heavy,0.045,7,4.0,Wrap,Eleusis: The Quarry
+A_Plough_Legs,Ploughman's Greaves,Ploughman's Plate,Legs,Heavy,0.075,11,7.0,Skirt,Eleusis: The Quarry

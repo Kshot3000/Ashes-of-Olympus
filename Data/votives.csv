@@ -1,0 +1,9 @@
+Id,Name,Effect1,Value1,Effect2,Value2,Where
+V_ClayFoot,Clay Foot,StaminaMax,12,,,Shore: standing dead
+V_WovenBelt,Woven Belt,EquipLoadMult,1.12,,,Eleusis: The Planted Rows
+V_OliveCrown,Withered Olive Crown,DamageMultAtFullHealth,1.12,,,Eleusis: The Outer Court
+V_CrackedCup,Cracked Cup,HealMult,1.20,StaminaMax,-10,Eleusis: The Dry Well
+V_ToothOfTheBoar,Tooth of the Boar,CritMult,1.15,,,Eleusis: The Quarry
+V_FerrymansPurse,Ferryman's Purse,ObolMult,1.20,HealMult,0.90,Shore: cave
+V_LampWick,Lamp Wick,FocusOnKill,6,,,Eleusis: The Telesterion
+V_LeadCurse,Lead Curse Tablet,DamageMultLowHealth,1.25,,,Eleusis: The Threshing Barn

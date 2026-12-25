@@ -15,3 +15,46 @@ K_Ember_Demeter,Ember of Demeter,"Warm, and heavier than it ought to be. Hold it
 K_LastSheaf,The Last Sheaf,"Real wheat, still gold. She wrapped it like a child. Seed does nothing if it is never let go."
 K_Letter1,Letter: Demeter to Persephone,"It's getting cold up here, and I thought of you, and I realised that I have thought of you every time it has got cold. I hope you're eating. I hope he's kind. I never asked. Come up early this year, if you can."
 K_Stone1,Broken Stone,"One of nine. The names are cut small, to fit more in. Whoever carved it sharpened the chisel after every line."
+A_Shroud_Head,Shroud Hood,"Linen, folded over your face by someone who took the time to do it neatly."
+A_Shroud_Chest,Shroud Wrappings,"What you were buried in. There is a scorch mark at the hem, as if you had been laid down close to a fire."
+A_Shroud_Hands,Shroud Bindings,The knots are a kind nobody ties any more.
+A_Shroud_Legs,Shroud Skirt,Damp to the knee with water that does not dry.
+A_Bronze_Head,Sacred Way Helmet,"Worn by the guards who walked the initiates home. They were told to look straight ahead, and never to ask."
+A_Bronze_Chest,Sacred Way Cuirass,"Hammered to the shape of a stronger man. There is wool stuffed inside, where he was cold."
+A_Bronze_Hands,Sacred Way Bracers,"Scratched on the inside, where only the wearer would see: be home by the olives."
+A_Bronze_Legs,Sacred Way Greaves,The left is more worn than the right. He leaned on his spear when nobody was looking.
+A_Plough_Head,Ploughman's Helm,"A cooking pot, once. The dents are from the inside of a long marriage."
+A_Plough_Chest,Ploughman's Plate,"Ploughshares, beaten flat and riveted together. It is meant to go the other way."
+A_Plough_Hands,Ploughman's Gauntlets,Too stiff to hold a seed.
+A_Plough_Legs,Ploughman's Greaves,"Mud in the joints, from a year when there was mud."
+S_WickerPelta,Wicker Pelta,"A basket lid with a strap. It kept off the sun, and once, an arrow."
+S_BronzeAspis,Bronze Aspis,"It covers half of you, and half of whoever stands on your left. Nobody stands on your left."
+S_ThreshingDoor,Threshing Door,The barn's own door. The family took it off its hinges to hide behind. The hinges are still on it.
+V_ClayFoot,Clay Foot,Left at a shrine in thanks for being able to walk again. Raises stamina.
+V_WovenBelt,Woven Belt,"A bride's belt, offered on the morning of the wedding. Lets you carry more."
+V_OliveCrown,Withered Olive Crown,For the winner of a footrace. You strike harder while you are unhurt.
+V_CrackedCup,Cracked Cup,"It pours more than it holds. The Kylix heals more, and your stamina is lower."
+V_ToothOfTheBoar,Tooth of the Boar,The boy who took it was very proud. Critical hits do more damage.
+V_FerrymansPurse,Ferryman's Purse,"Empty, but it remembers being full. More obols from the dead, and less comfort from the cup."
+V_LampWick,Lamp Wick,Trimmed for the next night. Restores a little focus when an enemy falls.
+V_LeadCurse,Lead Curse Tablet,"A neighbour's name, folded three times and nailed. You strike much harder when you are close to death."
+F_TurningHand,Form: Turning Hand,The first thing any soldier is taught. Turn a blow aside at the right instant.
+F_PhalanxStep,Form: Phalanx Step,"One step forward, together. Move behind your guard, and thrust."
+F_GleanersRound,Form: Gleaner's Round,What is left in the field belongs to the poor. Strike twice in a full circle.
+F_QuarryBreaker,Form: Quarry Breaker,"Find the grain of the stone, and hit it once. A slam that nothing interrupts."
+F_AshStep,Form: Ash Step,"The ash does not go round things. Dash through an attack, unharmed."
+F_Lamplighter,Form: Lamplighter,"Light the weapon for a short while, as the lampbearer did at the last turning of the stair."
+K_PomegranateSeed,Pomegranate Seed,"She ate six, and it changed where she lived. Eat one at a hearth to become someone else with the same years behind you."
+K_SealedJar,Sealed Jar,"Buried with you. It weighs nothing, and nothing moves inside. Somebody went to the trouble of sealing it."
+K_TemperStone,Temper Stone,Hephaestus says that metal has moods. This is for changing them.
+M_ScrapBronze,Scrap Bronze,"Buckles, hinges, half a bowl. Strengthens a weapon to +3."
+M_GoodBronze,Good Bronze,Poured by somebody who was not in a hurry. Strengthens a weapon to +6.
+I_HoneyCake,Honey Cake,For the dog. There is always a dog.
+I_VenomPot,Venom Pot,"Bitter root, steeped for as long as the grudge lasted. Builds venom where it breaks."
+I_FirePot,Fire Pot,"Resin and a rag. Keep it away from the wheat, she says. She does not say which she."
+I_ThrowingKnives,Throwing Knives,"Made from bone, and quite well balanced. Best not to ask."
+I_Antidote,Antidote,Tastes worse than what it cures.
+I_WoundSalve,Wound Salve,Honey and linen. Every grandmother knew it.
+R_HandfulOfEmbers,Handful of Embers,"Fire, thrown from the open hand. The first rite, and the only one that children teach each other."
+W_NotchedAxe,Notched Axe,"One notch for each time she died of the same wound. She stopped at four hundred, for lack of handle."
+W_OliveAxe,Olive-Cutter's Axe,"It takes a family three generations to grow an olive grove, and one afternoon to cut it down. He was paid by the tree."

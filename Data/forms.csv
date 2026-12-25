@@ -1,0 +1,7 @@
+Id,Name,Classes,FocusCost,StaminaCost,WindUp,Active,Recovery,CancelAt,DamageMult,PoiseDamage,Effect,EffectValue,EffectSeconds,Where
+F_TurningHand,Turning Hand,Sword|Spear|Axe|Twinblades,0,12,0.08,0.16,0.50,0.65,0.00,0,Parry,0,0,Start
+F_PhalanxStep,Phalanx Step,Sword|Spear,10,16,0.45,0.15,0.50,0.85,1.60,35,GuardedLunge,3.0,0,Eleusis: The Sacred Way
+F_GleanersRound,Gleaner's Round,Twinblades|Axe,12,20,0.40,0.45,0.55,1.10,0.95,22,HitTwice,2,0,Eleusis: The Threshing Barn
+F_QuarryBreaker,Quarry Breaker,Hammer|Axe,16,28,0.90,0.18,0.75,1.40,2.20,80,SuperArmourRing,3.0,0,Eleusis: The Quarry
+F_AshStep,Ash Step,Sword|Twinblades|Spear,8,10,0.05,0.35,0.25,0.45,0.00,0,InvulnerableDash,6.0,0,Shore: cave
+F_Lamplighter,Lamplighter,Staff|Sword,18,8,0.70,0.10,0.40,0.90,0.00,0,FireWeapon,0.20,30,Eleusis: The Telesterion

@@ -4,7 +4,7 @@ Read `01_STORY.md` first. This file turns it into places, fights and flags.
 
 ## Shape of the world
 
-Seven regions joined by gates, each its own level with a short loading screen. This is not one seamless map. Each region has an open area, one large dungeon, and a boss.
+One connected country, with no loading screens outdoors. Its map, sizes and positions are in [09_FEATURES.md](09_FEATURES.md). It holds seven regions, each with an open area, one large dungeon and a great boss, with small dungeons and field bosses between them. The sizes below are for each region's core.
 
 | # | Region | Size of open area | Dungeon | Great boss | Opens after |
 | --- | --- | --- | --- | --- | --- |
@@ -16,9 +16,9 @@ Seven regions joined by gates, each its own level with a short loading screen. T
 | 5 | The House Without Guests | 400 x 300 m of halls | same | Cerberus | four embers settled |
 | 6 | Olympus | vertical climb, 300 m | The Palace | Athena, Zeus, Hestia | the ledger |
 
-Regions 2, 3 and 4 can be done in any order. Enemy strength is the same in each, and rises 12% for each of the three already finished.
+Regions 2, 3 and 4 can be done in any order. Enemy strength is the same in each. For each of the three great bosses already beaten, the other two *dungeons* rise 12%. The open land never changes.
 
-The sky never changes on its own: the ash holds the world at dusk. Each region has one fixed, hand-tuned time of day. This is a story point, and it also makes the lighting better and cheaper.
+The ash never lifts, and the sun moves dimly behind it. Until M5, build everything at Dusk only. Day, night and weather come in M5 (document 09).
 
 ## Rules for building any region
 
@@ -28,14 +28,14 @@ The sky never changes on its own: the ash holds the world at dusk. Each region h
 4. The run from the last hearth to the boss takes under 45 seconds.
 5. Every dead end holds something: an item, a view, or a piece of story.
 6. A new enemy type is first met alone, in a safe place to learn it.
-7. One landmark every 100 m, so the player can navigate with no map markers.
+7. One landmark every 100 m, so the player can navigate without opening the map. Olympus is visible from everywhere outdoors.
 8. Walkable slopes are under 40 degrees. The player is 1.8 m tall, doors are at least 1.4 x 2.6 m, and boss arenas at least 30 m across.
 
 ## Region 0: The Shore and the Last Hearth
 
 **Look:** black sand, still water like oil, and hundreds of standing figures facing away, fading into fog. The only colour is the hearth at the top.
 
-**Route:** wake at the waterline → sword in the sand → one Shore Husk alone → three Husks → a Coin-Eater by a wrecked skiff → side path to a cave with *unspilled wine* → Eurynomos's gate → cliff path → the Last Hearth.
+**Route:** wake at the waterline → sword in the sand → one Shore Husk alone → three Husks → a Clay Foot held out by one of the standing dead → a Coin-Eater by a wrecked skiff, with the Wicker Pelta inside → side path to a cave with *unspilled wine*, Ash Step and the Ferryman's Purse → Eurynomos's gate → cliff path → the Last Hearth.
 
 **Teaches, one at a time and by placement:** move, light attack, dodge, heal, heavy attack, lock-on. Short carved stones show each button. No pop-ups.
 
@@ -66,14 +66,15 @@ This region is built to final quality before any other region is started.
 | Place | What is there | Reward |
 | --- | --- | --- |
 | Hearth: The Crossroads | First view of the Telesterion. Athena's owl speaks | |
-| The Planted Rows | First Planted Ones, standing among real scarecrows | Hoplite Spear |
-| The Threshing Barn | Gleaners in the dark. Someone has been keeping a tally of days | Reaper's Sickles |
-| The Quarry | Ash Boar, optional elite | Pillar Maul |
-| Hearth: The Dry Well | Shortcut back to the Crossroads by a rope lift | Cup upgrade |
-| The Ploughman's Field | Triptolemos, optional mini-boss | Rite: Lamp for the Dead |
-| The Sacred Way | Statue-lined road, Straw Wardens | Hermes' letter 1 |
-| Hearth: The Outer Court | Before the dungeon | |
-| The Telesterion | 3 rooms down, 2 up, priests in darkness, two shortcuts | Lampbearer's Staff, broken stone 1 |
+| The Planted Rows | First Planted Ones, standing among real scarecrows | Hoplite Spear, Bronze Aspis, Woven Belt |
+| The Threshing Barn | Gleaners in the dark. Someone has been keeping a tally of days | Reaper's Sickles, Threshing Door, form: Gleaner's Round, Lead Curse Tablet |
+| The Quarry | Ash Boar, optional elite | Pillar Maul, Ploughman's Gauntlets and Greaves, form: Quarry Breaker, Tooth of the Boar |
+| Hearth: The Dry Well | Shortcut back to the Crossroads by a rope lift | Cup upgrade, Cracked Cup |
+| The Reapers' Tomb | A family tomb, 8 to 15 minutes, reached from the Dry Well. Traps, still dead, and a boss: the Eldest Reaper (Gleaner moves, 1,100 health, two sickles) | Olive-Cutter's Axe, Venom Pot recipe, pomegranate seed |
+| The Ploughman's Field | Triptolemos, optional mini-boss | Rite: Lamp for the Dead, Ploughman's Helm and Plate |
+| The Sacred Way | Statue-lined road, Straw Wardens | Hermes' letter 1, Sacred Way Helmet, Cuirass and Bracers, form: Phalanx Step |
+| Hearth: The Outer Court | Before the dungeon | Sacred Way Greaves, Withered Olive Crown |
+| The Telesterion | 3 rooms down, 2 up, priests in darkness, two shortcuts | Lampbearer's Staff, form: Lamplighter, Lamp Wick, broken stone 1 |
 | The Hall of the Mysteries | Demeter | Ember |
 
 ### Mini-boss: Triptolemos, First Ploughman (1,700 health)
@@ -168,7 +169,7 @@ Few enemies: Judges (three, met one at a time), and Shades that only point the w
 | The Keeper | Ask for the fire, beat Hestia | nothing |
 | The Guest | Open the ledger, and read | All four gods released, 9 broken stones, all 7 letters delivered |
 
-New Game Plus keeps level and gear. After the Keeper ending, the figure by the fire at the inn is your old character.
+New Game Plus keeps level and gear, and gets harder seven times. After the Keeper ending, the figure by the fire at the inn is your old character.
 
 ## Characters and quests
 
@@ -183,6 +184,8 @@ New Game Plus keeps level and gear. After the Keeper ending, the figure by the f
 | Orpheus | Region 5 | Carry him down and back | Stays to sing to the empty house |
 | Persephone | Region 5 | The ledger | Finishes the names if you bring the stones |
 | Charon | Region 5, then the cellar | Shop | Picks up his pole in the Ash ending |
+| Arion | Behind the Threshing Barn, from M5 | Free him from the wheat | Runs loose in the Ash and Guest endings |
+| Hecate | Any crossroads, at night, from M5 | Teaches mysteries. Asks for a secret in payment each time | Tells you she was at the mountain that first night, and saw you go in |
 
 ## Story flags
 

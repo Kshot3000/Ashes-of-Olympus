@@ -26,8 +26,8 @@ This is what you do. The rest of the folder is for Hermes.
      base_url: "http://localhost:11434/v1"
    ```
 
-6. **The repo.** Clone it to a short path such as `C:\Ashes`, and open that folder as the project in Hermes Desktop.
-7. **A second drive** for nightly backups. Downloaded art never goes to GitHub, so this is its only copy.
+6. **The repo.** Clone it to a short path such as `D:\Ashes`, and open that folder as the project in Hermes Desktop.
+7. **A different physical drive** for nightly backups, so not D:, where the project is. Downloaded art never goes to GitHub, so this is its only copy.
 
 ## Keep it safe
 
@@ -51,7 +51,7 @@ Once `scripts/check.sh` exists, add it as a gate, so that Hermes can't call brok
 
 ```bash
 hermes gateway install
-hermes cron create "every 30m" "Follow AGENTS.md. Do exactly one task from tasks/BACKLOG.md, then stop." --name ashes-builder --workdir "C:/Ashes"
+hermes cron create "every 30m" "Follow AGENTS.md. Do exactly one task from tasks/BACKLOG.md, then stop." --name ashes-builder --workdir "D:/Ashes"
 ```
 
 The lock described in `AGENTS.md` stops two runs working at once. Keep Windows from sleeping.

@@ -37,6 +37,9 @@ After **three** failed attempts at the same problem, stop. Undo to the last good
 - Never spend money, make accounts, or accept licence terms. Ask in BLOCKED.
 - Never add an asset that isn't logged in `tasks/ASSETS.md` with its licence.
 - Never upgrade Unreal or change a decision in `docs/05_TECH.md`.
+- Never copy names, text, maps, art or data from Elden Ring or any other game.
+- Never add online or multiplayer code. The game is single-player.
+- Never build a feature before its milestone in `docs/09_FEATURES.md`.
 - Never write new story or dialogue. Use the text in `docs/01_STORY.md`, `Data/text/dialogue_act1.csv` and `Data/text/items_act1.csv`. If a line is missing, ask in BLOCKED.
 
 ## How to write code
@@ -57,6 +60,8 @@ After **three** failed attempts at the same problem, stop. Undo to the last good
 | Combat numbers and formulas | `docs/02_GAME_DESIGN.md` |
 | Regions, bosses, flags | `docs/03_WORLD_AND_BOSSES.md` |
 | Look, assets, sound, interface | `docs/04_ART_AUDIO_UI.md` |
+| Armour, weapon skills, charms, looks | `docs/08_GEAR.md` |
+| Full feature list, world map, mount, magic, afflictions | `docs/09_FEATURES.md` |
 | Code structure, commands, tests | `docs/05_TECH.md` |
 | Milestones | `docs/06_ROADMAP.md` |
 

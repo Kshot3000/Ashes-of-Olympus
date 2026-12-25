@@ -1,0 +1,9 @@
+Id,Name,BuriedWith,Vitality,Endurance,Strength,Skill,Devotion,Cunning,Level,Weapon,LeftHand,Extra
+C_Hoplite,Hoplite,A shield too heavy for one person to lift into a grave,13,12,12,11,8,8,14,W_HopliteSpear,S_BronzeAspis,
+C_Reaper,Reaper,Two sickles tied with straw,10,13,9,15,8,8,13,W_ReapersSickles,,F_GleanersRound
+C_Mason,Mason,The last stone you cut,14,12,15,8,8,8,15,W_PillarMaul,,
+C_Lampbearer,Lampbearer,A lamp still full of oil,10,9,8,9,16,10,12,W_LampStaff,,R_HandfulOfEmbers
+C_TombThief,Tomb-Thief,Somebody else's jewellery,9,12,9,14,8,12,14,W_ShoreSword,,I_ThrowingKnives
+C_Herbwife,Herbwife,Bitter roots in a twist of cloth,10,10,8,10,12,13,13,W_ReapersSickles,,I_VenomPot
+C_Runner,Runner,A crown of olive leaves,11,16,9,12,8,8,14,W_ShoreSword,S_WickerPelta,F_AshStep
+C_Nobody,Nobody,Nothing at all,10,10,10,10,10,10,10,W_ShoreSword,,

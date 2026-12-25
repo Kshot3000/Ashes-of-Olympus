@@ -4,7 +4,7 @@ Numbers here are starting values. They live in `Data/*.csv`, and the CSV wins if
 
 ## The game in one paragraph
 
-A single-player, third-person action RPG for PC. You explore ruined Greek regions, fight slow, readable, punishing melee duels, lose your coins when you die, and come back stronger. It plays like Elden Ring: stamina, dodge timing, boss patterns, hidden shortcuts, and story told through places and items. What is different is the **bind or release** choice after each great god, which changes both your powers and the region around you.
+A single-player, third-person action RPG for PC. You explore ruined Greek regions, fight slow, readable, punishing melee duels, lose your coins when you die, and come back stronger. It has the same kinds of features as Elden Ring, listed one by one in [09_FEATURES.md](09_FEATURES.md): stamina, dodge timing, boss patterns, hidden shortcuts, and story told through places and items. What is different is the **bind or release** choice after each great god, which changes both your powers and the region around you.
 
 ## Pillars
 
@@ -35,7 +35,7 @@ Dying: you wake at the last hearth, ordinary enemies return, and your obols wait
 | Light attack | R1 | Left mouse |
 | Heavy attack (hold to charge) | R2 | Shift + left mouse |
 | Guard | L1 | Right mouse |
-| Parry or weapon art | L2 | Q |
+| Parry or weapon form | L2 | Q |
 | Dodge (tap) / sprint (hold) | B / circle | Space |
 | Jump | A / cross | F |
 | Use item | X / square | R |
@@ -43,6 +43,9 @@ Dying: you wake at the last hearth, ordinary enemies return, and your obols wait
 | Lock on / switch target | R3 / flick right stick | Middle mouse / wheel |
 | Swap weapon / item | D-pad | 1 to 4 |
 | Two-hand weapon | Hold Y + R1 | Hold E + left mouse |
+| Crouch | L3 | C |
+| Call Arion (from M5) | Hold D-pad down | H |
+| Map (from M5) | Select / touchpad | M |
 | Pause and menu | Start | Esc |
 
 All bindings can be remapped. Gamepad is the design target.
@@ -79,10 +82,11 @@ Other weapons multiply these times. See `Data/weapons.csv`.
 
 ### Guard, parry, poise
 
-- **Guard** blocks a front arc of 120 degrees. Physical damage taken is reduced by the shield's guard value. Stamina lost = incoming poise damage x 0.9. At zero stamina the guard breaks, and you stagger for 1.2 seconds.
+- **Guard** blocks a front arc of 120 degrees. Physical damage taken is reduced by the shield's guard value. Stamina lost = incoming poise damage x 0.9 / the shield's guard strength. At zero stamina the guard breaks, and you stagger for 1.2 seconds.
 - **Parry** is active from 0.08 to 0.24 seconds. Success staggers the attacker for 2.5 seconds, open to a critical hit. Bosses take three parries. God bosses' weapons can be parried, but their magic can't.
 - **Poise.** Every enemy has a poise pool. It refills after 6 seconds without a hit. At zero, normal enemies stagger for 1.0 seconds, and bosses kneel for 3.0 seconds, open to a critical hit.
 - **Critical hit** does 300% weapon damage. The player can't be hurt while it plays.
+- **Answering Blow** (a counter after blocking), falls, two-handing, damage types and afflictions are in [09_FEATURES.md](09_FEATURES.md).
 - **Backstab**: within 1.5 m and 45 degrees behind an unaware enemy, 250%.
 
 ### Feel
@@ -101,7 +105,7 @@ Base 100. Regenerates 45 a second after a 0.5 second delay (15 a second while gu
 
 ## Stats and levels
 
-Five stats, all starting at 10. The starting level is 10. Each level adds one point.
+Six stats. The base is 10 in each, which is level 10, and each point above or below that moves the level by one. A calling sets the starting spread (`Data/callings.csv`). No stat starts below 8.
 
 | Stat | Gives |
 | --- | --- |
@@ -109,30 +113,36 @@ Five stats, all starting at 10. The starting level is 10. Each level adds one po
 | Endurance | Stamina and equip load |
 | Strength | Damage with heavy weapons, and guard strength |
 | Skill | Damage with fast weapons, and critical damage |
-| Devotion | Power of rites (magic), and the focus pool |
+| Devotion | Power of rites (fire, light, healing), and the focus pool |
+| Cunning | Power of mysteries (night, curses), affliction build-up, and finding items |
 
 Formulas, which must be unit tested:
 
 - **Health** = 400 + 20 x (Vitality - 10) up to 40, then +10 a point to 60, then +4 a point.
 - **Stamina** = 100 + 2 x (Endurance - 10) up to 40, then +1 a point, to a maximum of 190.
 - **Equip load** = 45 + 1.5 x (Endurance - 10).
-- **Focus** = 60 + 3 x (Devotion - 10), to a maximum of 220.
+- **Focus** = 60 + 3 x (the higher of Devotion and Cunning - 10), to a maximum of 220.
 - **Obols for the next level** at level L = round(0.02 L^3 + 3 L^2 + 100 L - 500). That is 820 at level 10, 14,500 at level 50.
-- **Scaling curve** S(stat): 0 at 10, 0.60 at 40, 0.85 at 60, 1.00 at 99, straight lines between.
-- **Attack** A = Base x (1 + 0.08 x UpgradeLevel) + Base x ScalingCoefficient x S(stat).
+- **Affliction build-up** = the weapon's value x (1 + 0.5 x S(Cunning)).
+- **Scaling curve** S(stat): 0 at 10 or below, 0.60 at 40, 0.85 at 60, 1.00 at 99, straight lines between.
+- **Attack** A = Base x (1 + 0.08 x UpgradeLevel) + Base x (StrScale x S(Strength) + SkillScale x S(Skill) + DevScale x S(Devotion) + CunScale x S(Cunning)). Tempers change these inputs: see `08_GEAR.md`.
 - **Damage** = A x MoveMultiplier x A / (A + Defence), then reduced by elemental resistance. Minimum 1.
 
 Weapons upgrade from +0 to +10.
 
+## Gear
+
+Weapons, shields, tempers, forms (weapon skills), armour, votives (charms) and looks are in [08_GEAR.md](08_GEAR.md).
+
 ## Healing and items
 
-- **The Kylix** is the healing cup. It starts with 4 sips and reaches 12. A sip takes 1.3 seconds, heals at 0.8 seconds, restores 45% of maximum health plus 60, and you can walk slowly while drinking.
+- **The Kylix** is the drinking cup. It starts with 4 sips and reaches 14. At a hearth, split them between wine (health) and honey (focus). Honey restores 40% of maximum focus plus 20. A sip takes 1.3 seconds, heals at 0.8 seconds, restores 45% of maximum health plus 60, and you can walk slowly while drinking.
 - Cup upgrades are found in the world as *unspilled wine*.
 - Four quick slots: throwing knives, fire pots, antidotes, whetstones and similar.
 
 ## Rites and ember arts
 
-Rites are magic learned from shrines. They cost focus. Sixteen are planned for the full game, and three for the first playable region:
+Rites are the first of two schools of magic, learned from shrines. They cost focus. The second school, and the numbers planned for the whole game, are in document 09. Three rites are in the demo:
 
 | Rite | Focus | Effect |
 | --- | --- | --- |
@@ -165,7 +175,7 @@ Binding must be tempting. Ember arts are the strongest abilities in the game. Re
 ## Difficulty targets
 
 - A new player beats the tutorial boss in 3 to 8 tries, and Demeter in 5 to 15.
-- An ordinary enemy kills a careless player in 4 to 6 hits, and a boss in 3 to 5.
+- An ordinary enemy kills a careless player in light armour in 4 to 6 hits, and a boss in 3 to 5. Heavy armour adds one or two hits, never more.
 - `scripts/balance_check.py` prints how many hits each enemy takes at its expected player level. Keep it inside the target range in `enemies.csv`.
 
 ## Options and accessibility

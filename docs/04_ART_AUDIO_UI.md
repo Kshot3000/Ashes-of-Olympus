@@ -36,7 +36,7 @@ Kshot wants graphics in the class of Elden Ring. That game was made by a large s
 - **Lighting:** Lumen for global light and reflections. One directional light, a sky light, sky atmosphere, volumetric clouds and exponential height fog with volumetric fog on.
 - **Geometry:** Nanite on all static scenery. Virtual Shadow Maps on.
 - **Upscaling:** Temporal Super Resolution, 67% internal resolution at 1440p.
-- **Exposure:** fixed per region with a narrow range. Automatic exposure ruins mood.
+- **Exposure:** a narrow range, set in each region's lighting preset. Presets are data, one for each time of day. Only Dusk exists until M5. Automatic exposure ruins mood.
 - **Post-processing:** slight film curve, slight vignette, low bloom, motion blur at 0.25 with an off switch. No chromatic aberration, no strong depth of field in play.
 - **Ash:** a Niagara system that follows the camera, 3,000 particles or fewer, plus a "settled ash" layer in the master material that covers surfaces facing up. One slider controls it for the whole world.
 

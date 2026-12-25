@@ -10,7 +10,8 @@
 | Data | CSV and JSON in `Data/`, loaded by C++ | Balance and dialogue change without a rebuild |
 | Repeated editor work | Python scripts in `Tools/editor/` | Anything built by a script can be rebuilt |
 | Ability System plugin (GAS) | Not used | Powerful, but too much hidden machinery for a small local model. Small components of our own are easier to test |
-| Multiplayer | None, ever | Doubles the cost of every system |
+| Multiplayer | None, ever | Kshot confirmed on 25 December 2026: single-player only |
+| World | One World Partition map, `L_World`, from the first level built | The open world can't be added afterwards. Positions are in document 09 |
 | Combat timing | Runs from data tables, and animations are speed-matched to it | Combat can be tested with graphics off |
 
 Don't reopen these. If one is truly blocking, write it in `tasks/BLOCKED.md`.
@@ -74,7 +75,8 @@ Keep files under 400 lines. Each class does one job.
 | `UAshAttackPicker` | Pure function: situation in, chosen move out |
 | `AAshBossBase` | Phases, arena, health bar, bind or release |
 | `AAshHearth` | Rest, level up, set respawn point, reset enemies |
-| `UAshInventoryComponent`, `UAshItemSubsystem` | Items, equipment, shop |
+| `UAshInventoryComponent`, `UAshItemSubsystem` | Owned items, shop |
+| `UAshEquipmentComponent`, `UAshLoadoutMath`, `UAshAppearanceComponent` | Gear slots, the numbers they give, and how they look. See document 08 |
 | `UAshFlagSubsystem` | Story flags by name. The only place story state lives |
 | `UAshDialogueSubsystem` | Reads dialogue CSV, checks conditions against flags |
 | `UAshSaveSubsystem` | Versioned saves, 3 slots plus a rolling backup |
@@ -169,6 +171,7 @@ Unreal 5.9 includes Epic's own [Unreal MCP plugin](https://dev.epicgames.com/doc
 | Formula tests | Every formula in document 02, at its limits | every check |
 | Combat tests, graphics off | A hit inside invulnerable time does nothing, one swing hits once, zero stamina breaks guard, and so on | every check |
 | Data tests | Every ID referenced exists, every wind-up is 0.4 or more for enemies, every dialogue condition names a real flag | every check |
+| World tests | From M5: every hearth can be reached from every other, before and after each god is released | nightly |
 | Story tests | Walk the flags to all four endings | every check |
 | Save tests | Save, load, compare. Load each older version. Interrupted write | every check |
 | Bot run | A simple bot plays from the shore to the boss without getting stuck or falling out of the world | nightly |

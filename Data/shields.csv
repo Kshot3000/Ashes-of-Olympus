@@ -1,0 +1,4 @@
+Id,Name,GuardProtection,GuardStrength,Weight,CanParry,Where
+S_WickerPelta,Wicker Pelta,0.65,0.80,2.5,1,Shore: wrecked skiff
+S_BronzeAspis,Bronze Aspis,1.00,1.00,6.0,1,Eleusis: The Planted Rows
+S_ThreshingDoor,Threshing Door,1.00,1.45,12.0,0,Eleusis: The Threshing Barn

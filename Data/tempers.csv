@@ -1,0 +1,5 @@
+Id,Name,BaseMult,StrMult,StrAdd,SkillMult,SkillAdd,DevMult,DevAdd,CunMult,CunAdd,Element
+T_Plain,Plain,1.00,1.00,0.00,1.00,0.00,1.00,0.00,1.00,0.00,Physical
+T_Heavy,Heavy,0.96,1.00,0.35,0.30,0.00,0.50,0.00,1.00,0.00,Physical
+T_Keen,Keen,0.96,0.30,0.00,1.00,0.35,0.50,0.00,1.00,0.00,Physical
+T_Devout,Devout,0.92,0.40,0.00,0.40,0.00,1.00,0.45,1.00,0.00,Fire

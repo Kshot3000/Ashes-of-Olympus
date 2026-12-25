@@ -1,6 +1,6 @@
 # Backlog
 
-Work from the top. Each task is meant to fit in one session. **Check** is what must be seen to be true. Only M0 to M2 are broken down. Later milestones are broken down after the one before them passes, because what is learned will change them.
+Work from the top. Each task is meant to fit in one session. **Check** is what must be seen to be true. Only M0 to M2 are broken down. When M4 is broken down, include Looks from document 08 and every Demo row in document 09. Later milestones are broken down after the one before them passes, because what is learned will change them.
 
 ## M0: The workshop
 
@@ -31,7 +31,9 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [ ] **M1-09** Dodge with the three load classes. *Check: hits inside the invulnerable time do nothing, and one 0.01 after it lands.*
 - [ ] **M1-10** Guard and guard break. *Check: tests on the arc, stamina loss and break.*
 - [ ] **M1-11** Parry, critical hit, backstab. *Check: tests on the window's edges.*
+- [ ] **M1-11b** Answering Blow, two-handing and fall damage, from document 09. *Check: tests at the edges of each rule.*
 - [ ] **M1-12** Player character, camera and gamepad and keyboard input. *Check: walk, run and jump around a flat map.*
+- [ ] **M1-12b** Crouch: quieter, slower, harder to see. *Check: noise distances match document 02.*
 - [ ] **M1-13** Lock-on. *Check: switches targets, and drops after 1.5 seconds without sight.*
 - [ ] **M1-14** Bring in the Game Animation Sample for movement. Log it in ASSETS. *Check: no foot sliding visible in three shots.*
 - [ ] **M1-15** Attack, dodge, hit and guard clips, speed-matched to the data. *Check: no rate warning in the log.*
@@ -50,15 +52,32 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 Read document 03 "Region 0" and story "Act I: The Shore".
 
 - [ ] **M2-01** `UAshFlagSubsystem` with every flag in document 03. *Check: an unknown flag name is an error.*
-- [ ] **M2-02** `UAshSaveSubsystem`. *Check: the save tests in document 05.*
+- [ ] **M2-02** `UAshSaveSubsystem`, with an `FAshAppearance` block of default values (document 08). *Check: the save tests in document 05.*
 - [ ] **M2-03** `UAshDialogueSubsystem`, reading `Data/text/dialogue_act1.csv`. *Check: a test walks every line and condition.*
 - [ ] **M2-04** Dialogue box and interaction prompt. *Check: Tamia's first talk plays by gamepad.*
 - [ ] **M2-05** Level-up screen. *Check: costs match the formula. Can't spend what you don't have.*
-- [ ] **M2-06** Inventory, equipment, quick slots. *Check: tests on equip load classes.*
-- [ ] **M2-07** Hephaestus: weapon upgrades. *Check: +1 raises damage as the formula says.*
-- [ ] **M2-08** Shore layout in grey shapes, from `Tools/editor/build_shore.py`. *Check: running it twice gives the same level. The bot walks the route.*
+- [ ] **M2-06** Inventory of owned items and quick slots. Each owned item has an ID, unique number, level, temper and form. *Check: tests, and it survives save and load.*
+- [ ] **M2-07** Hephaestus: weapon upgrades, with materials and costs from document 09. *Check: +1 raises damage as the formula says, and takes the right items.*
+
+The next tasks, M2-G01 to M2-G12, are gear. Read document 08 for all of them, and document 09 "Growth" for the last two. Do them before M2-08.
+
+- [ ] **M2-G01** Load `armor.csv`, `shields.csv`, `tempers.csv`, `forms.csv` and `votives.csv`. *Check: an unknown effect key, slot or weapon class is a clear error.*
+- [ ] **M2-G02** `UAshLoadoutMath`: protection, poise, weight and load class. *Check: the numbers match `balance_check.py` for all three sets.*
+- [ ] **M2-G03** `UAshEquipmentComponent`, and make combat read `FAshLoadout`. *Check: changing armour mid-game changes the dodge used and the damage taken.*
+- [ ] **M2-G04** Player stagger uses armour poise, with the heavy attack bonus. *Check: tests at one below, equal and one above.*
+- [ ] **M2-G05** Shields use guard protection and guard strength. *Check: tests for all three shields and for guarding with a weapon.*
+- [ ] **M2-G06** Tempers, and Hephaestus's screen for them. *Check: Heavy beats Keen at Strength 40, Skill 10, and the reverse.*
+- [ ] **M2-G07** Forms: the L2 rule, focus cost, class limits, and Turning Hand, Phalanx Step and Ash Step. *Check: tests for each, and the interface shows which L2 action is active.*
+- [ ] **M2-G08** The other three forms. *Check: tests for each.*
+- [ ] **M2-G09** Votives: effect keys, slots opened by flags, no duplicates. *Check: one test for each effect key, and one for two effects together.*
+- [ ] **M2-G10** Equipment screen and hearth screens, with before and after numbers. *Check: a full change of gear by gamepad alone.*
+
+- [ ] **M2-G11** Callings and grave gifts from `callings.csv`, chosen on the black sand. No name is asked for. *Check: a test confirms each calling's level equals its stats, and that each can equip what it starts with.*
+- [ ] **M2-G12** Split the Kylix between wine and honey, and the storage chest. *Check: tests on the split and on moving items both ways.*
+- [ ] **M2-08** Create `L_World` with World Partition. Shore layout in grey shapes at its position in document 09, from `Tools/editor/build_shore.py`. *Check: running it twice gives the same level. The bot walks the route.*
 - [ ] **M2-09** Teaching stones and enemy placement. *Check: each lesson comes before it's needed.*
 - [ ] **M2-10** `AAshBossBase`: arena gate, name bar, phases, music states. *Check: dying resets it, winning never does.*
+- [ ] **M2-10b** Herms beside boss gates, and leaning smoke on hearths. *Check: after dying near a herm, both choices work.*
 - [ ] **M2-11** Eurynomos, claws and leap. *Check: wind-ups match document 03, in tests.*
 - [ ] **M2-12** Eurynomos, grab, fly cloud and rests. *Check: after every combo he rests 1.2 to 1.8 seconds.*
 - [ ] **M2-13** The Last Hearth, with Tamia, Hephaestus and Kassandra in place. *Check: a shot shows the fire as the only warm light.*

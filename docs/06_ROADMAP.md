@@ -4,7 +4,7 @@ Milestones are in order and have gates, not dates. A milestone is done when ever
 
 ## The honest size of this
 
-The whole game in this plan is what a studio would spend years on. The plan is arranged so that each milestone leaves something complete and playable. Milestone 4, one finished region with two bosses, is a real, releasable demo. If the project stops there, it still succeeded.
+The whole game in this plan, with every kind of feature Elden Ring has, is what a large studio would spend years on. The plan is arranged so that each milestone leaves something complete and playable. Milestone 4, one finished region with two bosses, is a real, releasable demo. If the project stops there, it still succeeded.
 
 ## M0: The workshop
 
@@ -37,6 +37,8 @@ The first 15 minutes of the game, start to finish, in rough art.
 - [ ] Eurynomos, all moves, beaten by Kshot in 3 to 8 tries
 - [ ] Tamia, Hephaestus and Kassandra speak from data files
 - [ ] Leveling, weapon upgrade, inventory, saves, title screen, options
+- [ ] Callings, grave gifts, herms, leaning smoke, storage chest
+- [ ] Gear works in rough art: armour slots, shields, tempers, forms, votives, and changing them visibly changes a fight
 - [ ] The bot can walk from start to boss
 - [ ] A packaged build runs outside the editor
 
@@ -52,33 +54,53 @@ The Shore at final quality. This settles the art style for the whole game.
 
 ## M4: The Ashen Fields, a releasable demo
 
-- [ ] The whole of region 1: 10 places, 5 enemy types, Triptolemos, the Telesterion
+- [ ] The whole of region 1: 11 places, 5 enemy types, Triptolemos, the Telesterion
 - [ ] Demeter, both phases, and bind or release with the region changing
-- [ ] Six weapons, three rites, one ember art
+- [ ] Six weapons, three shields, three armour sets, four tempers, six forms, eight votives, three rites, one ember art
+- [ ] Every row marked Demo in document 09: stealth, lamp, pedlar, false walls, one family tomb, damage types, Venom and Open Wound, respec
+- [ ] Looks: wear the look of, cloth colour, ash, hide helmet
+- [ ] Three clearly different builds (heavy, fast, magic) have each beaten Demeter
 - [ ] 2 to 4 hours of play. Three people who aren't Kshot have finished it
 - [ ] No crash in a full playthrough, and the bot runs overnight cleanly
 
-**Stop and decide.** With Kshot: release a free demo, continue, or change direction. Use what was learned to cut or keep each later region.
+**Stop and decide.** With Kshot: release a free demo, continue, or change direction. Use what was learned to size M5 and each later region.
 
-## M5 to M7: The three roads
+## M5: The open country
 
-One region at a time, each to the same gate as M4: the Dry Sea (M5), the Ten-Year Field (M6), the Labyrinth (M7). Before each starts, write its full move tables and place list, in the same detail as region 1, and get Kshot's yes.
+The open-world systems, added to Eleusis and the land around it **before** any new region is built. Document 09 has the details of each. This is the largest milestone, so break it into the parts below, and have Kshot play after each.
 
-**If the scope must shrink,** cut in this order: optional bosses, the moving labyrinth rooms, the size of the armies, then the Ten-Year Field as a whole. Regions 1, 5 and 6 carry the story and can't be cut.
+- [ ] **5a** Map shards, markers and fast travel. Land joining the Shore, Eleusis and the road north
+- [ ] **5b** Arion: riding, double jump, mounted fighting, winds
+- [ ] **5c** Day, night and weather, and the Keres
+- [ ] **5d** Three building kits, three more small dungeons, two more field bosses, one Oath Ring
+- [ ] **5e** Eidola, story allies and invaders
+- [ ] **5f** Crafting, the Krater, bows, paired arms, boss keepsakes
+- [ ] **5g** Mysteries and Hecate, Chill, two more tempers
+- [ ] **5h** Character creator and mirror, gestures
+- [ ] Riding across the whole map holds 60 frames a second with no visible hitch
+- [ ] Everything in document 09 marked M5 or earlier is ticked off by Kshot in play
 
-## M8: The House Without Guests
+## M6 to M8: The three roads
+
+One region at a time, each to the same gate as M4: the Dry Sea (M6), the Ten-Year Field (M7), the Labyrinth (M8). Each also brings about 5 weapons, 8 spells, 2 armour sets, 3 small dungeons and 2 field bosses. Before each starts, write its full move tables and place list, in the same detail as region 1, and get Kshot's yes.
+
+**If the scope must shrink,** ask Kshot, and suggest cutting in this order: item counts, small dungeons, optional bosses, the moving labyrinth rooms, the size of the armies. Regions 1, 5 and 6 carry the story and can't be cut.
+
+## M9: The House Without Guests
 
 Cerberus, Orpheus and the ledger. Mostly atmosphere, with few new systems.
 
-## M9: Olympus and the endings
+## M10: Olympus and the endings
 
-Athena, Zeus, Hestia and four endings. Every ending reached by automated test and by hand.
+Athena, Zeus, Hestia, four endings and New Game Plus. Every ending reached by automated test and by hand. Tartarus, the hidden region, only if Kshot wants it.
 
-## M10: Finish
+## M11: Finish
 
+- [ ] Every row in document 09 is built, or Kshot has agreed to drop it
 - [ ] Balance, bugs, performance on weaker cards, controller-only play, languages if wanted
 - [ ] Every asset in `tasks/ASSETS.md` has a confirmed licence, and every required credit is on the credits screen. Stand-ins replaced
 - [ ] A trademark check on the name *Ashes of Olympus*. None has been done
+- [ ] A check that no name, text, map or art resembles Elden Ring's too closely
 - [ ] **Kshot makes the repository private**, before the store page or any advertising. Copies made while it was public can't be recalled
 
 ## Before selling it
