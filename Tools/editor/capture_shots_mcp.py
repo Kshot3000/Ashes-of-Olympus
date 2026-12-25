@@ -2,8 +2,11 @@
 
 Run against a GUI editor started with -graphicsadapter=1 (card B). Camera
 poses come from the CAMERAS table in make_shots_level.py, so the level and
-the shots never drift apart. Writes reports/shots/<name>.png and prints
-SHOT_OK per camera. Exits non-zero if any camera fails.
+the shots never drift apart. Uses SceneCaptureToolset.CaptureEditorViewport,
+which returns the viewport only; EditorAppToolset.CaptureEditorImage
+screenshots the whole editor window, panels included. Writes
+reports/shots/<name>.png and prints SHOT_OK per camera. Exits non-zero if
+any camera fails.
 """
 import ast
 import base64
@@ -11,7 +14,6 @@ import json
 import os
 import re
 import sys
-import time
 import urllib.request
 
 URL = "http://127.0.0.1:8000/mcp"
@@ -63,20 +65,29 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     for name, ((x, y, z), (pitch, yaw, roll)) in sorted(cameras.items()):
-        call("EditorToolset.EditorAppToolset", "SetCameraTransform",
-             {"translation": {"x": x, "y": y, "z": z},
-              "rotation": {"pitch": pitch, "yaw": yaw, "roll": roll}})
-        print("SHOT_CAM", name, "set", (x, y, z), (pitch, yaw, roll),
-              "now", call("EditorToolset.EditorAppToolset", "GetCameraTransform", {}),
-              flush=True)
-        time.sleep(3)
-        raw = call("EditorToolset.EditorAppToolset", "CaptureEditorImage", {}, raw=True)
-        image = [c for c in json.loads(raw)["result"]["content"] if c["type"] == "image"]
+        print("SHOT_CAM", name, (x, y, z), (pitch, yaw, roll), flush=True)
+        raw = call("SceneCaptureToolset.SceneCaptureToolset",
+                   "CaptureEditorViewport",
+                   {"captureTransform": {
+                        "translation": {"x": x, "y": y, "z": z},
+                        "rotation": {"pitch": pitch, "yaw": yaw, "roll": roll},
+                        "scale3D": {"x": 1, "y": 1, "z": 1}},
+                    "bShowUI": False}, raw=True)
+        result = json.loads(raw).get("result", {})
+        if result.get("isError"):
+            text = result.get("content", [{}])[0].get("text", "")
+            raise RuntimeError(f"{name}: CaptureEditorViewport failed: {text}")
+        text = next((c["text"] for c in result.get("content", [])
+                     if c.get("type") == "text"), "")
+        meta = json.loads(text).get("returnValue", {})
+        if not meta.get("width") or not meta.get("height"):
+            raise RuntimeError(f"{name}: capture returned no dimensions: {text[:200]}")
+        image = [c for c in result.get("content", []) if c.get("type") == "image"]
         if not image:
-            raise RuntimeError(f"{name}: CaptureEditorImage returned no image")
+            raise RuntimeError(f"{name}: CaptureEditorViewport returned no image")
         path = os.path.join(out_dir, name + ".png")
         open(path, "wb").write(base64.b64decode(image[0]["data"]))
-        print("SHOT_OK", name, path, flush=True)
+        print("SHOT_OK", name, meta["width"], "x", meta["height"], path, flush=True)
 
     print(f"shots: {len(cameras)} image(s) written")
 

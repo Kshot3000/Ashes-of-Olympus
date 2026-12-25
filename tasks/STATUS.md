@@ -4,6 +4,10 @@ MILESTONE READY FOR KSHOT
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (BUG-001): `make_shots_level.py` now passes `unreal.Rotator` by name (`pitch=`, `yaw=`, `roll=`) so the sun points down, destroys every actor on rebuild (was only `SHOT_`, duplicating ground/cube/lights), and drops the point lamp whose bulb icon floated in frame. `capture_shots_mcp.py` uses `SceneCaptureToolset.CaptureEditorViewport` (viewport only) instead of `CaptureEditorImage` (whole editor window); `shots.sh` always rebuilds `L_Shots`.
+- 2026-12-25 (BUG-001): Verified: rebuilt the level twice, exactly 5 actors each time; `UE="D:/Epic/UE_5.9" bash scripts/shots.sh` exits 0 with SHOT_A and SHOT_B at 1014x550, opened both — front view and high diagonal, lit checkerboard cube standing on the plane with a shadow, no menus/panels. `scripts/check.sh` all ok.
+- Next: no more listed bugs; M1 only when Kshot writes in DIRECTION that M0 passed.
+
 - 2026-12-25 (M0-11): `scripts/curun.sh` kept the GUI editor open on `-graphicsadapter=1` for an hour; 61 samples in `reports/curun.log` (11:25:55 to 12:26:08). Peak GPU0: 1761 MiB of 24576 MiB (47% util); peak GPU1: 21829 MiB of 24576 MiB (99% util). Neither card ran out; model on 18434 still healthy after the run. Note: the model actually runs on CUDA1, so editor and model shared GPU1.
 - Next: M1, only when Kshot writes in DIRECTION that M0 passed.
 
@@ -41,10 +45,3 @@ Newest at the top. Keep the last 20 entries and delete older ones.
 - 2026-12-25 (M0-02): Created blank C++ project AshesOfOlympus from the engine TP_Blank template (no Media/starter content), renamed to AshesOfOlympus; added project `.gitignore` entries.
 - 2026-12-25 (M0-02): `Build.bat AshesOfOlympusEditor Win64 Development` succeeded (7 actions); headless `UnrealEditor-Cmd` loaded the project (log: "Running engine for game: AshesOfOlympus", no fatal). The trailing `Quit` command timed out and was killed, so GUI opening was not separately observed.
 - Next: M0-03, `scripts/build.sh` using `$UE`.
-
-- 2026-12-25 (M0-01): On `dev`; Python 3.14.9 (and 3.12.10), Git 2.56.1.windows.1, Unreal 5.9.0 (changelist 61469031, Win64 VALID), MSVC 19.52.37032 all run from the terminal.
-- 2026-12-25 (M0-01): `python scripts/balance_check.py` exits 0 with 25 `ok` lines and no `BAD` lines.
-- 2026-12-25 (M0-01): UE is at `D:/Epic/UE_5.9` (set `UE` to that path); `scripts/lock.sh` does not exist yet, so the lock step was skipped as AGENTS.md allows.
-- Next: M0-02, blank C++ project AshesOfOlympus.
-
-- 2026-12-25: Plan written. No game code yet. Next: M0-01.

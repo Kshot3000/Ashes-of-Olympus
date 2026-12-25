@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Save one image from each SHOT_ camera in Content/Ashes/L_Shots to
 # reports/shots/, rendered on card B via the GUI editor and Unreal MCP.
-# Set UE to the engine folder. The level is built first if it is missing.
+# Set UE to the engine folder. The level is rebuilt first, so the shots
+# always use the current builder; the builder is idempotent (5 actors).
 set -euo pipefail
 
 if [ -z "${UE:-}" ]; then
@@ -12,12 +13,10 @@ fi
 ROOT="$(pwd -W)"
 EDITOR="$UE/Engine/Binaries/Win64/UnrealEditor.exe"
 
-if [ ! -f "$ROOT/Content/Ashes/L_Shots.umap" ]; then
-  echo "shots.sh: building L_Shots..."
-  "$UE/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$ROOT/AshesOfOlympus.uproject" \
-    -run=pythonscript -script="$ROOT/Tools/editor/make_shots_level.py" \
-    -unattended -graphicsadapter=1 -nosplash -log
-fi
+echo "shots.sh: rebuilding L_Shots..."
+"$UE/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$ROOT/AshesOfOlympus.uproject" \
+  -run=pythonscript -script="$ROOT/Tools/editor/make_shots_level.py" \
+  -unattended -graphicsadapter=1 -nosplash -log
 
 rm -rf "$ROOT/reports/shots"
 

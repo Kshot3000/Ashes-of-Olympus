@@ -37,8 +37,12 @@ Tools appear in a new Hermes session (or after the session reconciles).
 - Look, experiment, take pictures. When a result is worth keeping, write it
   as a Python script in `Tools/editor/` so it can be rebuilt (doc 05).
 - Screenshots: `EditorToolset.EditorAppToolset.CaptureEditorImage` returns a
-  PNG in the tool result. Frame first with `SetCameraTransform` or
-  `FocusOnActors` — the default template terrain can bury small objects.
+  PNG in the tool result, but it screenshots the whole editor window.
+  For viewport-only shots use `SceneCaptureToolset.SceneCaptureToolset.
+  CaptureEditorViewport` with a `captureTransform` and `bShowUI: false`
+  (see `Tools/editor/capture_shots_mcp.py`). Frame first with
+  `SetCameraTransform` or `FocusOnActors` — the default template terrain
+  can bury small objects.
 
 ## Verified 2026-12-25
 
