@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-08): `scripts/backup.sh` takes `BACKUP_DIR`, copies `Content/` and `reports/`, writes a full Git bundle, prunes after 14 days; `restore` clones the bundle and copies those folders back.
+- 2026-12-25 (M0-08): Verified: backup to a scratch dir, restore into an empty folder, and `scripts/build.sh` on the restored copy succeeded (Result: Succeeded). Unset `BACKUP_DIR` exits 2.
+- Next: M0-09, Unreal MCP.
+
 - 2026-12-25 (M0-07): `scripts/check.sh` runs build, tests, balance, data (`scripts/data_check.py`) and forbidden files (`scripts/forbidden_files.py`), stopping at first failure. Full run exits 0.
 - 2026-12-25 (M0-07): Forbidden check verified against staged fakes: ThirdParty path, 6 MB file, key-like filename and key-like content each refused (exit 1); clean staged set passes.
 - Next: M0-08, `scripts/backup.sh`.
