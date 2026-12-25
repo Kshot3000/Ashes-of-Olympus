@@ -23,7 +23,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [x] **M1-01** `UAshMath`: every formula in document 02. *Check: tests at the start, middle and end of every curve. Damage matches `balance_check.py` for three enemies.*
 - [x] **M1-02** `UAshDataSubsystem`: load weapons and enemies from CSV. *Check: a missing column, a duplicate ID and a bad number each give a clear error.*
 - [x] **M1-03** Make `Data/moves.csv` from the attack table and `FAshMoveRow`. *Check: loads, and enemy wind-ups under 0.4 are refused.*
-- [ ] **M1-04** `UAshStatsComponent`: health, stamina with its delay, focus. *Check: tests with simulated time.*
+- [x] **M1-04** `UAshStatsComponent`: health, stamina with its delay, focus. *Check: tests with simulated time.*
 - [ ] **M1-05** Poise: damage, refill, stagger event. *Check: tests.*
 - [ ] **M1-06** `UAshCombatComponent`: states and allowed changes between them, no attacks yet. *Check: a test tries every pair of states.*
 - [ ] **M1-07** Attacks run from move data: wind-up, active, recovery, cancel, 0.35 input buffer, three-hit chain. *Check: tests on exact times.*
