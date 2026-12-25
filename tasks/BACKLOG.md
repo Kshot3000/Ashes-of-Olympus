@@ -7,7 +7,7 @@ Work from the top. Each task is meant to fit in one session. **Check** is what m
 - [x] **M0-01** Confirm you are on the `dev` branch and that Python, Git, Unreal and the C++ compiler all run from the terminal. Write their versions in STATUS. *Check: `python scripts/balance_check.py` prints all ok.*
 - [x] **M0-02** Make a blank C++ Unreal 5.9 project named AshesOfOlympus in this folder, without starter content. Add `.gitignore` entries for it. *Check: it opens in the editor.*
 - [x] **M0-03** Write `scripts/build.sh`. Engine path comes from the `UE` variable. *Check: passes on good code, fails on a deliberate typo, then passes again.*
-- [ ] **M0-04** Add the `AshesTests` module with one test. *Check: the test shows in the editor's test list.*
+- [x] **M0-04** Add the `AshesTests` module with one test. *Check: the test shows in the editor's test list.*
 - [ ] **M0-05** Write `scripts/test.sh` as document 05 describes. *Check: reports failure for a broken test and for zero tests found.*
 - [ ] **M0-06** Write `scripts/lock.sh` with `take` and `release`. A lock over 3 hours old is ignored. *Check: a second `take` is refused.*
 - [ ] **M0-07** Write `scripts/check.sh`, including a forbidden-files check on what Git is about to commit: anything in `ThirdParty`, any file over 5 MB, anything that looks like a key. *Check: each of those three is refused.*

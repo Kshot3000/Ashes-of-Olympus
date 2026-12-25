@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-25 (M0-04): Added `AshesTests` runtime module (registered in the `.uproject`) with one automation test, `System.Ashes.Sanity`. Editor build succeeded.
+- 2026-12-25 (M0-04): Ran it headless with `-ExecCmds="Automation RunTest System.Ashes.Sanity;Quit"`; the JSON report shows succeeded 1, failed 0 (GUI test list itself not separately opened).
+- Next: M0-05, `scripts/test.sh`.
+
 - 2026-12-25 (M0-03): `scripts/build.sh` takes `UE` and builds `AshesOfOlympusEditor` (default) with `-NoLiveCoding`. Verified: good code exit 0, deliberate typo exit 6 (`error C4430`), reverted code exit 0; unset `UE` exits 2.
 - 2026-12-25 (M0-03): Editor builds were first blocked by the live-coding mutex held by the Epic Launcher's UnrealEditor host (PID 6168, not our project); closed that process and the mutex cleared.
 - Next: M0-04, `AshesTests` module with one test.
