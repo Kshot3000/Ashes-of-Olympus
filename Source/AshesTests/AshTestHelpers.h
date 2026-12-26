@@ -135,6 +135,25 @@ public:
 	}
 };
 
+// Records UAshEnemySensesComponent::OnAlertChanged broadcasts so
+// tests can count them and read the alerted state each one carried.
+UCLASS()
+class UEnemyAlertRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	bool LastAlerted = false;
+
+	UFUNCTION()
+	void HandleAlertChanged(bool bAlerted)
+	{
+		++EventCount;
+		LastAlerted = bAlerted;
+	}
+};
+
 // Records UAshCombatComponent::OnStateChanged broadcasts so
 // tests can count them and read the previous/new pair.
 UCLASS()
