@@ -216,6 +216,11 @@ public:
 
 	bool IsGuarding() const { return State == EAshCombatState::Guard; }
 
+	// Enters the Drink state from Idle only. The Kylix owns the
+	// sip timing and leaves Drink when the sip ends or is hit.
+	bool TryDrink();
+	bool IsDrinking() const { return State == EAshCombatState::Drink; }
+
 	// The shield values a guarded hit uses (see the header
 	// comment). Protection is clamped to 0..1, strength to
 	// >= 0. Defaults are the Wicker Pelta row in

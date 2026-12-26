@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "AshLockOnComponent.h"
+#include "AshKylixComponent.h"
 #include "AshObolComponent.h"
 #include "AshStatsComponent.h"
 #include "InputAction.h"
@@ -27,6 +28,12 @@ AAshPlayerCharacter::AAshPlayerCharacter()
 {
 	LockOnComponent = CreateDefaultSubobject<UAshLockOnComponent>(TEXT("AshLockOn"));
 	ObolComponent = CreateDefaultSubobject<UAshObolComponent>(TEXT("AshObols"));
+	KylixComponent = CreateDefaultSubobject<UAshKylixComponent>(TEXT("AshKylix"));
+	// The base constructor made the stats and combat components
+	// before this one runs, so the Kylix can link to both here
+	// and hold with no world.
+	KylixComponent->SetStatsComponent(GetAshStatsComponent());
+	KylixComponent->SetCombatComponent(GetAshCombatComponent());
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -60,11 +67,36 @@ FVector AAshPlayerCharacter::ComputeMoveDirection(const FVector2D& Input, float 
 float AAshPlayerCharacter::GetMoveSpeed(bool bSprinting, bool bCrouched,
 	float WalkSpeed, float SprintSpeed, float CrouchSpeed)
 {
+	return GetMoveSpeed(bSprinting, bCrouched, false, WalkSpeed, SprintSpeed, CrouchSpeed, 0.f);
+}
+
+float AAshPlayerCharacter::GetMoveSpeed(bool bSprinting, bool bCrouched, bool bDrinking,
+	float WalkSpeed, float SprintSpeed, float CrouchSpeed, float DrinkSpeed)
+{
 	if (bCrouched)
 	{
 		return CrouchSpeed;
 	}
+	if (bDrinking)
+	{
+		return DrinkSpeed;
+	}
 	return bSprinting ? SprintSpeed : WalkSpeed;
+}
+
+bool AAshPlayerCharacter::TryDrink()
+{
+	if (KylixComponent == nullptr || !KylixComponent->TryDrink())
+	{
+		return false;
+	}
+	ApplyMovementSettings();
+	return true;
+}
+
+bool AAshPlayerCharacter::IsDrinking() const
+{
+	return KylixComponent != nullptr && KylixComponent->IsDrinking();
 }
 
 void AAshPlayerCharacter::Move(const FVector2D& Input)
@@ -136,7 +168,8 @@ void AAshPlayerCharacter::ApplyMovementSettings()
 {
 	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
 	{
-		Movement->MaxWalkSpeed = GetMoveSpeed(bSprinting, bCrouching, WalkSpeed, SprintSpeed, CrouchSpeed);
+		Movement->MaxWalkSpeed = GetMoveSpeed(bSprinting, bCrouching, IsDrinking(),
+			WalkSpeed, SprintSpeed, CrouchSpeed, DrinkSpeed);
 		Movement->JumpZVelocity = JumpVelocity;
 	}
 }
@@ -160,9 +193,28 @@ void AAshPlayerCharacter::OnStatsDied()
 	DropObolsOnDeath();
 }
 
+void AAshPlayerCharacter::BindKylixDrinkEnded()
+{
+	if (KylixComponent == nullptr)
+	{
+		return;
+	}
+	// Remove first: a second BindKylixDrinkEnded call must not
+	// end a sip twice.
+	KylixComponent->OnDrinkEnded.RemoveDynamic(this, &AAshPlayerCharacter::OnKylixDrinkEnded);
+	KylixComponent->OnDrinkEnded.AddDynamic(this, &AAshPlayerCharacter::OnKylixDrinkEnded);
+}
+
+void AAshPlayerCharacter::OnKylixDrinkEnded(bool bHealed)
+{
+	(void)bHealed;
+	ApplyMovementSettings();
+}
+
 void AAshPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	BindKylixDrinkEnded();
 	ApplyMovementSettings();
 	if (UAshStatsComponent* Stats = GetAshStatsComponent())
 	{

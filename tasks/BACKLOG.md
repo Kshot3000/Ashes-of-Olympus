@@ -45,7 +45,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [x] **M1-19** Shore Husk and Coin-Eater in grey shapes. *Check: at most two attack at once out of five.*
 - [x] **M1-20** Hearth: rest, refill, respawn enemies, set respawn point. *Check: tests.*
 - [x] **M1-21** Death, dropped obols, picking them up, losing them on a second death. *Check: tests on all three.*
-- [ ] **M1-22** The Kylix. *Check: being hit before 0.8 seconds cancels the heal and still uses the sip.*
+- [x] **M1-22** The Kylix. *Check: being hit before 0.8 seconds cancels the heal and still uses the sip.*
 - [ ] **M1-23** Bars, lock-on dot, obol count. *Check: visible in a shot at 1080p and 1440p.*
 - [ ] **M1-24** A test arena with five enemies, a hearth and every feature, and a packaged build for Kshot. *Check: runs outside the editor.*
 

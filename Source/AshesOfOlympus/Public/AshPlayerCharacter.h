@@ -9,6 +9,7 @@ class UInputAction;
 class UInputMappingContext;
 class UAshLockOnComponent;
 class UAshObolComponent;
+class UAshKylixComponent;
 class USpringArmComponent;
 
 // The player: camera on a spring arm and Enhanced Input, on top of
@@ -32,6 +33,12 @@ public:
 
 	UAshLockOnComponent* GetAshLockOnComponent() const { return LockOnComponent; }
 	UAshObolComponent* GetAshObolComponent() const { return ObolComponent; }
+	UAshKylixComponent* GetAshKylixComponent() const { return KylixComponent; }
+
+	// Starts a Kylix sip through the component (M1-22), then
+	// re-applies the slower drinking walk speed.
+	bool TryDrink();
+	bool IsDrinking() const;
 
 	// Drop every carried obol at the current actor location
 	// and return how many dropped (document 02, M1-21). The
@@ -48,6 +55,10 @@ public:
 	// Crouching wins over sprinting, sprinting over walking.
 	static float GetMoveSpeed(bool bSprinting, bool bCrouched,
 		float WalkSpeed, float SprintSpeed, float CrouchSpeed);
+	// Drinking (document 02: walk slowly while drinking) wins
+	// over sprinting as well; crouching still wins over both.
+	static float GetMoveSpeed(bool bSprinting, bool bCrouched, bool bDrinking,
+		float WalkSpeed, float SprintSpeed, float CrouchSpeed, float DrinkSpeed);
 
 	// Input handlers (bound in SetupPlayerInputComponent). Move
 	// feeds the movement component; Look turns the controller;
@@ -79,6 +90,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashes")
 	TObjectPtr<UAshObolComponent> ObolComponent;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashes")
+	TObjectPtr<UAshKylixComponent> KylixComponent;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -93,6 +107,11 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
 	float CrouchSpeed = 160.f; // cm/s
+
+	// Slow walk while drinking (document 02 gives no number, so
+	// this is a starting value like the other speeds).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float DrinkSpeed = 160.f; // cm/s
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
 	float StandingCapsuleHalfHeight = 90.f; // cm
@@ -134,6 +153,13 @@ private:
 	// player fell. Bound once in BeginPlay.
 	UFUNCTION()
 	void OnStatsDied();
+	// OnDrinkEnded handler: restore the normal walk speed when
+	// a sip finishes or is cancelled. Bound in BeginPlay, like
+	// OnStatsDied: a constructor binding lands on the CDO, not
+	// the instance.
+	UFUNCTION()
+	void OnKylixDrinkEnded(bool bHealed);
+	void BindKylixDrinkEnded();
 	// Resize the capsule for the current crouch state, directly,
 	// so it holds with no world and no movement tick. Safe with
 	// no capsule.

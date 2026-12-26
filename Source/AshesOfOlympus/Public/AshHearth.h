@@ -6,6 +6,7 @@
 
 class AAshEnemyCharacter;
 class UAshStatsComponent;
+class UAshKylixComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshRested, FName, HearthId, int32, EnemiesRespawned);
 
@@ -17,9 +18,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshRested, FName, HearthId, int3
 // every registered ordinary enemy. A dead player cannot
 // rest, and a refused rest changes nothing. Bosses never
 // respawn (document 02: "Bosses ... never reset"); enemy
-// senses, brain cooldowns and Kylix sips are not reset
-// here -- they belong to later tasks (enemy movement,
-// M1-22, M2-G12). Level-ups are M2-05, and which hearth
+// senses and brain cooldowns are not reset here -- they
+// belong to later tasks (enemy movement, M2-G12). Level-ups
+// are M2-05, and which hearth
 // is current across hearths belongs to the save system
 // (M2-02); this hearth records only that it was rested.
 // Runs with graphics off: enemies are registered, not
@@ -60,6 +61,10 @@ public:
 	// respawn point, enemy respawn, then OnRested. Refused
 	// (no change, no event) when the player is null or dead.
 	bool Rest(UAshStatsComponent* PlayerStats);
+	// As above, plus a full Kylix when one is passed
+	// (document 02: leave a hearth with a full flask). A
+	// nullptr Kylix behaves like the single-argument Rest.
+	bool Rest(UAshStatsComponent* PlayerStats, UAshKylixComponent* PlayerKylix);
 
 	// Fired once per successful rest, with this hearth's id
 	// and how many enemies were respawned.

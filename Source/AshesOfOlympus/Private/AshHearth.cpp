@@ -1,6 +1,7 @@
 #include "AshHearth.h"
 #include "AshCombatComponent.h"
 #include "AshEnemyCharacter.h"
+#include "AshKylixComponent.h"
 #include "AshStatsComponent.h"
 
 AAshHearth::AAshHearth()
@@ -102,11 +103,20 @@ int32 AAshHearth::RespawnEnemies()
 
 bool AAshHearth::Rest(UAshStatsComponent* PlayerStats)
 {
+	return Rest(PlayerStats, nullptr);
+}
+
+bool AAshHearth::Rest(UAshStatsComponent* PlayerStats, UAshKylixComponent* PlayerKylix)
+{
 	if (PlayerStats == nullptr || PlayerStats->IsDead())
 	{
 		return false;
 	}
 	PlayerStats->RefillAll();
+	if (PlayerKylix != nullptr)
+	{
+		PlayerKylix->RefillSips();
+	}
 	if (UAshCombatComponent* PlayerCombat = PlayerStats->GetCombatComponent())
 	{
 		PlayerCombat->ResetToIdle();

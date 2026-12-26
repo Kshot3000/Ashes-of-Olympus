@@ -193,6 +193,42 @@ public:
 	}
 };
 
+// Records UAshKylixComponent::OnDrinkStarted, OnDrinkHealed and
+// OnDrinkEnded broadcasts so tests can count them and read the
+// heal amount and healed flag each one carried.
+UCLASS()
+class UDrinkRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 StartedEventCount = 0;
+	int32 HealedEventCount = 0;
+	float LastHealAmount = -1.f;
+	int32 EndedEventCount = 0;
+	bool LastEndedHealed = false;
+
+	UFUNCTION()
+	void HandleDrinkStarted()
+	{
+		++StartedEventCount;
+	}
+
+	UFUNCTION()
+	void HandleDrinkHealed(float Amount)
+	{
+		++HealedEventCount;
+		LastHealAmount = Amount;
+	}
+
+	UFUNCTION()
+	void HandleDrinkEnded(bool bHealed)
+	{
+		++EndedEventCount;
+		LastEndedHealed = bHealed;
+	}
+};
+
 // Records UAshObolComponent::OnObolsDropped and
 // OnObolsPickedUp broadcasts so tests can count them and read
 // the amount and drop location each one carried.
