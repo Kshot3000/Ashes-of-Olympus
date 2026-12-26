@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-26 (M1-14): Blocked, not ticked, nothing imported. Live Fab listing checked: 5.4–5.9, Free, Standard License, complete-project download only, and "Allows usage with AI: No". No local copy exists anywhere on this PC, and the player still has no mesh or AnimInstance to animate.
+- Saw: no download attempted — a Fab transaction needs an Epic/Fab account and accepting the licence (forbidden for the agent), and docs/04 bars NoAI assets until Kshot decides. Full entry and one question in `tasks/BLOCKED.md`.
+- Next: Kshot's answer on M1-14 (download it himself and clear the NoAI handling, or rewrite M1-14 to a CC0 pack). M1-12c's human Play check in `L_Flat` is still open too.
+
 - 2026-12-26 (M1-13): Lock-on done. New `UAshLockOnComponent` (doc 05) works on plain `FAshLockOnCandidate` data, so choice and timing run with graphics off: eligible means within 25 m, in the front 90 degrees and with line of sight; `TryLockOn` takes the most centred (nearest on a tie), `TrySwitchTarget` moves to the next eligible one. `Advance` drops the lock at 1.5 s without sight (locked at 1.49, dropped at 1.50, sight resets the clock); `GetFocusLocation` frames a boss by the chest (+150 cm default, EditAnywhere, no height in doc 02). Wired into `AAshPlayerCharacter` as `AshLockOn`; `OnLockChanged` fires once per lock, switch and drop. World candidate query and camera turning to the focus are not done yet.
 - Saw: tests first failed on missing `AshLockOnComponent.h`, then `scripts/test.sh` 57 passed (was 51, six new `System.Ashes.LockOn.*` / player-wiring tests); `scripts/check.sh` all ok. M1-12c still awaits a human Play check in `L_Flat`, so M1-12 stays unticked; M1-13's component does not depend on that check.
 - Next: M1-14, Game Animation Sample for movement (needs an ASSETS log entry; check licence before downloading anything).
