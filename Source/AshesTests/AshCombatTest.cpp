@@ -1,6 +1,7 @@
 #include "CoreMinimal.h"
 #include "Misc/AutomationTest.h"
 #include "AshCombatComponent.h"
+#include "AshStatsComponent.h"
 #include "AshTestHelpers.h"
 
 namespace

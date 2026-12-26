@@ -24,6 +24,29 @@ public:
 	}
 };
 
+// Records UAshCombatComponent::OnAttackPhaseChanged broadcasts so
+// tests can count them and read the previous/new phase and move.
+UCLASS()
+class UAttackPhaseRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	EAshAttackPhase LastPrevious = EAshAttackPhase::None;
+	EAshAttackPhase LastNew = EAshAttackPhase::None;
+	FName LastMoveId;
+
+	UFUNCTION()
+	void HandlePhaseChanged(EAshAttackPhase Previous, EAshAttackPhase NewPhase, FName MoveId)
+	{
+		++EventCount;
+		LastPrevious = Previous;
+		LastNew = NewPhase;
+		LastMoveId = MoveId;
+	}
+};
+
 // Records UAshCombatComponent::OnStateChanged broadcasts so
 // tests can count them and read the previous/new pair.
 UCLASS()

@@ -2,13 +2,16 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "AshDataSubsystem.h"
 #include "AshCombatComponent.generated.h"
 
 // The action state machine from document 05: Idle, Attack,
-// Dodge, Guard, Parry, Stagger, Drink, Dead. This task is the
-// states and the allowed changes between them only; no attacks
-// run yet. M1-07 adds attack timing on top of this, M1-09 the
-// dodge, M1-10 guard, M1-11 parry, and M1-22 the drink, each
+// Dodge, Guard, Parry, Stagger, Drink, Dead. M1-06 built the
+// states and the allowed changes between them. M1-07 adds attack
+// timing on top: an attack runs from a FAshMoveRow, through
+// wind-up, active and recovery, and may cancel into a next
+// attack or a dodge after its cancel point. M1-09 adds dodge
+// timing, M1-10 guard, M1-11 parry, and M1-22 the drink, each
 // adding its own timing or cost gate before calling
 // TryTransitionTo, which stays the one place a state changes.
 //
@@ -30,6 +33,30 @@
 // state, so tests can check all 64 pairs without mutating
 // anything. TryTransitionTo applies it and broadcasts
 // OnStateChanged once per successful change.
+//
+// Attack timing (M1-07): Advance(DeltaSeconds) is the whole
+// time-driven update, and Tick just forwards to it, so combat
+// runs with graphics off and tests drive simulated time. Every
+// move time is scaled by the weapon time multiplier (default
+// 1.0; Data/weapons.csv TimeMult), wind-up, active, recovery
+// and the cancel point together. A press before the cancel
+// point is buffered for InputBufferDuration (0.35 s, document
+// 02) measured from the press: a press exactly that long
+// before the cancel point is still live when it arrives, a
+// press any earlier has expired. A buffered attack is checked
+// for stamina again when it fires; if the pool cannot cover
+// it, the buffer is consumed and the current attack runs on.
+// The latest buffered input wins. When a stats component is
+// linked, starting an attack spends the move's StaminaCost;
+// without one, timing still runs. Dodge is state only for
+// now: TryDodge enters Dodge, and M1-09 adds its timing and
+// cost. The light chain is SwordLight1 -> SwordLight2 ->
+// SwordLight3 -> SwordLight1; starting a light after a
+// non-light move, or breaking a light into a heavy, starts
+// fresh. Facing during wind-up (document 02) is a character
+// concern and is not modelled here.
+class UAshStatsComponent;
+
 UENUM(BlueprintType)
 enum class EAshCombatState : uint8
 {
@@ -43,7 +70,25 @@ enum class EAshCombatState : uint8
 	Dead
 };
 
+UENUM(BlueprintType)
+enum class EAshAttackPhase : uint8
+{
+	None,
+	WindUp,
+	Active,
+	Recovery
+};
+
+UENUM(BlueprintType)
+enum class EAshBufferedInput : uint8
+{
+	None,
+	Attack,
+	Dodge
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshCombatStateChanged, EAshCombatState, PreviousState, EAshCombatState, NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAshAttackPhaseChanged, EAshAttackPhase, PreviousPhase, EAshAttackPhase, NewPhase, FName, MoveId);
 
 UCLASS(ClassGroup=(Ashes), meta=(BlueprintSpawnableComponent))
 class ASHESOFOLYMPUS_API UAshCombatComponent : public UActorComponent
@@ -61,7 +106,10 @@ public:
 	// Move to NewState if the pair is allowed. On success the
 	// state changes and OnStateChanged broadcasts once with
 	// the previous and new states. On refusal nothing changes
-	// and no event fires.
+	// and no event fires. Entering or leaving Attack clears
+	// any current attack, so a direct TryTransitionTo(Attack)
+	// enters Attack with no move; use TryStartAttack to run
+	// a move.
 	bool TryTransitionTo(EAshCombatState NewState);
 
 	EAshCombatState GetState() const { return State; }
@@ -71,6 +119,97 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Combat")
 	FOnAshCombatStateChanged OnStateChanged;
 
+	// Start Move from Idle, or chain into it from an attack
+	// that has reached its cancel point. A press during an
+	// attack before the cancel point is buffered instead and
+	// returns false; a press from any other state, a malformed
+	// move, an invalid chain step, or a stamina cost the
+	// linked stats component cannot cover is refused and
+	// changes nothing. A successful start spends the move's
+	// StaminaCost on the linked stats component, if any.
+	bool TryStartAttack(const FAshMoveRow& Move);
+
+	// Dodge from Idle or Guard, or cancel into it from an
+	// attack that has reached its cancel point. Before the
+	// cancel point the dodge is buffered and this returns
+	// false. Timing and cost arrive in M1-09; for now this
+	// only enters the Dodge state.
+	bool TryDodge();
+
+	// Pure light-chain rule: two SwordLight moves chain only
+	// in 1 -> 2 -> 3 -> 1 order; any other pairing (a light
+	// after a non-light move, a light into a heavy, or two
+	// non-light moves) starts fresh and is allowed.
+	static bool IsValidChainNext(const FAshMoveRow& Current, const FAshMoveRow& Next);
+
+	// Advance attack timing by simulated DeltaSeconds.
+	// Non-positive time is a no-op. In any state but Attack
+	// (with a current move) nothing happens. Reaching the
+	// total duration returns to Idle; reaching the cancel
+	// point fires a live buffered input.
+	void Advance(float DeltaSeconds);
+
+	// Link the stats component whose stamina attacks spend
+	// from. May be null: attacks then run on timing alone.
+	void SetStatsComponent(UAshStatsComponent* InStats) { StatsComponent = InStats; }
+	UAshStatsComponent* GetStatsComponent() const { return StatsComponent; }
+
+	// Scale every move time (wind-up, active, recovery and
+	// cancel point) by this factor, from Data/weapons.csv
+	// TimeMult. Non-positive values are ignored.
+	void SetTimeMultiplier(float InMultiplier);
+	float GetTimeMultiplier() const { return TimeMultiplier; }
+
+	bool HasCurrentMove() const { return bHasCurrentMove; }
+	bool GetCurrentMove(FAshMoveRow& OutMove) const;
+	EAshAttackPhase GetCurrentPhase() const { return CurrentPhase; }
+	float GetAttackElapsed() const { return AttackElapsed; }
+	// Effective (time-multiplier-scaled) durations, 0 with no
+	// current move.
+	float GetAttackTotalDuration() const;
+	float GetCancelAt() const;
+	bool IsInActiveTime() const { return CurrentPhase == EAshAttackPhase::Active; }
+	bool IsCancelable() const;
+
+	bool HasBufferedInput() const { return BufferedInput != EAshBufferedInput::None; }
+	EAshBufferedInput GetBufferedInput() const { return BufferedInput; }
+	// Time left on the buffer, 0 when none is buffered.
+	float GetBufferedTimeRemaining() const;
+
+	// Fired once per phase change of the current attack,
+	// including None -> first phase on start and -> None on
+	// finish. Interruption by TryTransitionTo clears the
+	// attack without a phase event.
+	UPROPERTY(BlueprintAssignable, Category = "Combat")
+	FOnAshAttackPhaseChanged OnAttackPhaseChanged;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float InputBufferDuration = 0.35f; // seconds, document 02
+
+protected:
+	void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
 private:
+	static constexpr float AttackEpsilon = 1e-4f;
+
+	bool IsMoveWellFormed(const FAshMoveRow& Move) const;
+	bool StartAttackInternal(const FAshMoveRow& Move);
+	EAshAttackPhase ComputePhase(float Elapsed, const FAshMoveRow& Move) const;
+	float Scaled(float RawTime) const { return RawTime * TimeMultiplier; }
+	void ClearAttackState();
+	void ClearBufferedInput();
+
 	EAshCombatState State = EAshCombatState::Idle;
+	UAshStatsComponent* StatsComponent = nullptr;
+	float TimeMultiplier = 1.f;
+
+	FAshMoveRow CurrentMove;
+	bool bHasCurrentMove = false;
+	float AttackElapsed = 0.f;
+	EAshAttackPhase CurrentPhase = EAshAttackPhase::None;
+
+	EAshBufferedInput BufferedInput = EAshBufferedInput::None;
+	FAshMoveRow BufferedMove;
+	// AttackElapsed at which the buffer expires, inclusive.
+	float BufferedExpiresAt = 0.f;
 };
