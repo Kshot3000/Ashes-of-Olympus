@@ -1,6 +1,7 @@
 #include "AshStatsComponent.h"
 #include "AshCombatComponent.h"
 #include "AshMath.h"
+#include "GameFramework/Actor.h"
 
 UAshStatsComponent::UAshStatsComponent()
 {
@@ -54,6 +55,12 @@ void UAshStatsComponent::ApplyPoiseDamage(float Amount)
 		Poise = 0.f;
 		bStaggered = true;
 		StaggerRemaining = bIsBoss ? BossStaggerDuration : NormalStaggerDuration;
+		if (CombatComponent != nullptr)
+		{
+			// A broken poise pool opens the target to a
+			// critical hit while the stagger lasts.
+			CombatComponent->SetOpenToCritical(true);
+		}
 		OnStagger.Broadcast(StaggerRemaining);
 	}
 }
@@ -93,6 +100,16 @@ bool UAshStatsComponent::IsGuarding() const
 	return bGuarding || (CombatComponent != nullptr && CombatComponent->IsGuarding());
 }
 
+// A parry needs the window, a parriable hit, and a physical
+// one: magic cannot be parried, so non-physical hits land.
+// Guarded hits go through IsHitBlocked, which checks the
+// element itself.
+bool IsParriableHit(const FAshHit& Hit, UAshCombatComponent* Combat)
+{
+	return Combat != nullptr && Combat->IsParryActive() && Hit.bCanBeParried &&
+		(Hit.Element.IsNone() || Hit.Element == TEXT("Physical"));
+}
+
 void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 {
 	if (CombatComponent != nullptr && CombatComponent->IsInvulnerable())
@@ -101,6 +118,24 @@ void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 	}
 	if (IsDead() || Hit.AttackValue <= 0.f || Hit.DamageMult <= 0.f)
 	{
+		return;
+	}
+	if (IsParriableHit(Hit, CombatComponent))
+	{
+		// Parried: no damage, no poise, no stamina, and no
+		// OnHitResolved. The defender's parry is consumed
+		// and reported; the attacker, when its actor carries
+		// a combat component, is staggered for 2.5 s and
+		// open to a critical hit (bosses take three parries).
+		CombatComponent->HandleParrySuccess(Hit);
+		if (AActor* AttackerActor = Hit.Attacker.Get())
+		{
+			if (UAshCombatComponent* AttackerCombat =
+				AttackerActor->FindComponentByClass<UAshCombatComponent>())
+			{
+				AttackerCombat->StaggerFromParry();
+			}
+		}
 		return;
 	}
 	if (CombatComponent != nullptr && CombatComponent->IsHitBlocked(Hit))
@@ -195,6 +230,10 @@ void UAshStatsComponent::Advance(float DeltaSeconds)
 		{
 			StaggerRemaining = 0.f;
 			bStaggered = false;
+			if (CombatComponent != nullptr)
+			{
+				CombatComponent->ClearOpenToCritical();
+			}
 		}
 	}
 	TimeSincePoiseHit += DeltaSeconds;

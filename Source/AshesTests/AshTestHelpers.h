@@ -46,6 +46,25 @@ public:
 	}
 };
 
+// Records UAshCombatComponent::OnParrySucceeded broadcasts so tests
+// can count them and read the hit each one carried.
+UCLASS()
+class UParryRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	FAshHit LastHit;
+
+	UFUNCTION()
+	void HandleParried(const FAshHit& Hit)
+	{
+		++EventCount;
+		LastHit = Hit;
+	}
+};
+
 // Records UAshCombatComponent::OnAttackPhaseChanged broadcasts so
 // tests can count them and read the previous/new phase and move.
 UCLASS()

@@ -116,9 +116,9 @@ void UAshCombatComponent::SetEquipLoad(float EquipLoad, float MaxEquipLoad)
 
 bool UAshCombatComponent::IsInvulnerable() const
 {
-	return State == EAshCombatState::Dodge && bHasCurrentDodge
-		&& DodgeElapsed + AttackEpsilon >= CurrentDodgeParams.InvulnerableFrom
-		&& DodgeElapsed <= CurrentDodgeParams.InvulnerableTo + AttackEpsilon;
+	return CriticalAttackRemaining > 0.f || State == EAshCombatState::Dodge && bHasCurrentDodge &&
+		DodgeElapsed + AttackEpsilon >= CurrentDodgeParams.InvulnerableFrom &&
+		DodgeElapsed <= CurrentDodgeParams.InvulnerableTo + AttackEpsilon;
 }
 
 bool UAshCombatComponent::StartDodgeInternal()
@@ -317,7 +317,7 @@ void UAshCombatComponent::Advance(float DeltaSeconds)
 	{
 		return;
 	}
-	if (AdvanceGuardBreakStagger(DeltaSeconds))
+	if (AdvanceGuardBreakStagger(DeltaSeconds) || AdvanceParryStagger(DeltaSeconds) || AdvanceParry(DeltaSeconds) || AdvanceCounterAttackTimers(DeltaSeconds))
 	{
 		return;
 	}

@@ -6,9 +6,8 @@
 
 // Health, stamina, focus and poise for one character. ApplyHit is
 // the one damage entry point (document 05's hit pipeline): the
-// invulnerable check (M1-09 dodge) and the guarded check (M1-10
-// guard) precede the damage step; the parried check arrives with
-// its own task (M1-11) and inserts itself before it too.
+// invulnerable (M1-09 dodge), guarded (M1-10 guard) and
+// parried (M1-11 parry) checks all precede the damage step.
 //
 // Stamina follows document 02: it regenerates after a delay, more
 // slowly while guarding, and sprinting in combat drains it instead.
@@ -26,8 +25,9 @@ class UAshCombatComponent;
 
 // One hit, as built by UAshHitboxComponent from a FAshMoveRow.
 // DamageMult is the effective multiplier: callers fold in the
-// critical (3.0) and backstab (2.5) multipliers themselves, so
-// ApplyHit stays a plain formula call.
+// critical (3.0) and backstab (2.5) multipliers through
+// UAshCombatComponent::GetEffectiveHitMultiplier, so ApplyHit
+// stays a plain formula call.
 USTRUCT(BlueprintType)
 struct FAshHit
 {
@@ -122,8 +122,13 @@ public:
 	// stamina pool. Else the UAshMath damage formula runs
 	// (Defence and ElementalResistance below), poise takes
 	// Hit.PoiseDamage, and OnHitResolved broadcasts once with
-	// the hit and the damage dealt. The parried check is
-	// inserted before the damage step by M1-11.
+	// the hit and the damage dealt. A hit inside the defender's
+	// parry window (linked combat component, parriable,
+	// physical) is parried: no damage, no poise, no stamina,
+	// no event, and the parry is consumed. Else the UAshMath
+	// damage formula runs (Defence and ElementalResistance
+	// below), poise takes Hit.PoiseDamage, and OnHitResolved
+	// broadcasts once with the hit and the damage dealt.
 	void ApplyHit(const FAshHit& Hit);
 
 	// Link the combat component whose dodge invulnerability

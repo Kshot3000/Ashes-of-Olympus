@@ -4,6 +4,11 @@
 #include "Components/ActorComponent.h"
 #include "AshDataSubsystem.h"
 #include "AshMath.h"
+// FAshHit (defined here) is a parameter of the OnParrySucceeded
+// dynamic delegate below, so it must be complete before the
+// delegate is declared. AshStatsComponent.h only forward-
+// declares this class, so there is no cycle.
+#include "AshStatsComponent.h"
 #include "AshCombatComponent.generated.h"
 
 // The action state machine from document 05: Idle, Attack,
@@ -78,9 +83,22 @@
 // calls BreakGuard, staggering for GuardBreakStaggerDuration
 // (1.2 s, document 02). The guard values default to the
 // Wicker Pelta row in Data/shields.csv until equipment reports
-// a shield (M2-G05). Parry (M1-11) adds its own window on top
-// of TryTransitionTo, which stays the one place a state
-// changes.
+// a shield (M2-G05).
+//
+// Parry (M1-11): TryParry enters Parry from Idle, and the
+// active window is 0.08-0.24 s (inclusive), the Turning Hand
+// form row in Data/forms.csv, whose total length is
+// ParryTotalDuration (0.74 s). Inside the window a physical,
+// parriable hit is parried by UAshStatsComponent::ApplyHit: no
+// damage, no poise, no stamina, and the parry is consumed.
+// The attacker is staggered for ParryStaggerDuration (2.5 s,
+// document 02) and open to a critical hit; bosses need three
+// parries. Critical hits fold UAshMath::CriticalMultiplier()
+// (3.0) into the move's DamageMult through
+// GetEffectiveHitMultiplier and make the attacker invulnerable
+// for the attack, while backstabs fold
+// UAshMath::BackstabMultiplier() (2.5) after
+// UAshMath::IsBackstab's 1.5 m / 45-degree / unaware check.
 class UAshStatsComponent;
 struct FAshHit;
 
@@ -116,6 +134,7 @@ enum class EAshBufferedInput : uint8
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshCombatStateChanged, EAshCombatState, PreviousState, EAshCombatState, NewState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAshAttackPhaseChanged, EAshAttackPhase, PreviousPhase, EAshAttackPhase, NewPhase, FName, MoveId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAshParrySucceeded, const FAshHit&, Hit);
 
 UCLASS(ClassGroup=(Ashes), meta=(BlueprintSpawnableComponent))
 class ASHESOFOLYMPUS_API UAshCombatComponent : public UActorComponent
@@ -221,6 +240,76 @@ public:
 	void BreakGuard();
 	float GetGuardBreakStaggerRemaining() const { return GuardBreakStaggerRemaining; }
 
+	// Parry from Idle. Refused from every other state (the
+	// transition table only lets Idle enter Parry) and changes
+	// nothing when refused. Costs no stamina (document 02
+	// gives the window, not a cost).
+	bool TryParry();
+
+	bool IsParrying() const { return State == EAshCombatState::Parry; }
+
+	// Parry timing of the parry in progress, 0 with no parry.
+	// IsParryActive is true only inside the window
+	// [ParryActiveFrom, ParryActiveTo], inclusive at both ends.
+	float GetParryElapsed() const;
+	float GetParryActiveFrom() const { return ParryActiveFrom; }
+	float GetParryActiveTo() const { return ParryActiveTo; }
+	float GetParryTotalDuration() const { return ParryTotalDuration; }
+	float GetParryStaggerDuration() const { return ParryStaggerDuration; }
+	bool IsParryActive() const;
+
+	// Fired once per parried hit, after the parry is consumed
+	// and the state returns to Idle.
+	UPROPERTY(BlueprintAssignable, Category = "Combat")
+	FOnAshParrySucceeded OnParrySucceeded;
+
+	// Record a parry success on the defender: consume the parry
+	// (Parry back to Idle) and fire OnParrySucceeded once.
+	// Called by UAshStatsComponent::ApplyHit; no-op outside
+	// Parry or outside the active window.
+	void HandleParrySuccess(const FAshHit& Hit);
+
+	// Stagger this component as the attacker of a parried hit:
+	// Stagger for ParryStaggerDuration and open to a critical
+	// hit. Bosses take three parries: the first two do not
+	// stagger, and the count resets on the staggering third.
+	void StaggerFromParry();
+	float GetParryStaggerRemaining() const { return ParryStaggerRemaining; }
+	int32 GetParryHitsTaken() const { return ParryHitsTaken; }
+	void SetIsBoss(bool bInIsBoss);
+	bool IsBoss() const { return bIsBoss; }
+
+	// Open to a critical hit: set by a parry stagger and by a
+	// poise break (UAshStatsComponent), cleared when the
+	// stagger ends or when a critical hit consumes it.
+	bool IsOpenToCritical() const { return bOpenToCritical; }
+	bool ConsumeOpenToCritical();
+	void SetOpenToCritical(bool bOpen);
+	void ClearOpenToCritical() { bOpenToCritical = false; }
+
+	// Critical hit: start Move only when TargetCombat is open
+	// to a critical hit. On success the opening is consumed,
+	// the attack runs, IsInCriticalAttack reports it, the
+	// attacker is invulnerable for the attack, and
+	// GetEffectiveHitMultiplier folds in
+	// UAshMath::CriticalMultiplier() (3.0).
+	bool TryCriticalHit(const FAshMoveRow& Move, UAshCombatComponent* TargetCombat);
+	bool IsInCriticalAttack() const { return State == EAshCombatState::Attack && CriticalAttackRemaining > 0.f; }
+
+	// Backstab: start Move only when UAshMath::IsBackstab
+	// accepts the range, angle and awareness. On success
+	// GetEffectiveHitMultiplier folds in
+	// UAshMath::BackstabMultiplier() (2.5). Unlike a critical
+	// hit, a backstab grants no invulnerability.
+	bool TryBackstab(const FAshMoveRow& Move, float DistanceM, float AngleBehindDegrees, bool bTargetAware);
+	bool IsCurrentAttackBackstab() const { return State == EAshCombatState::Attack && BackstabAttackRemaining > 0.f; }
+
+	// The DamageMult a hit built from Move carries right now:
+	// the move's own, folded by 3.0 during a critical attack
+	// or 2.5 during a backstab, else unchanged. Callers fold
+	// the multiplier into FAshHit before ApplyHit.
+	float GetEffectiveHitMultiplier(const FAshMoveRow& Move) const;
+
 	// Pure light-chain rule: two SwordLight moves chain only
 	// in 1 -> 2 -> 3 -> 1 order; any other pairing (a light
 	// after a non-light move, a light into a heavy, or two
@@ -277,6 +366,22 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	float GuardBreakStaggerDuration = 1.2f; // seconds, document 02
 
+	// Parry window and lengths, seconds. The window and total
+	// are the Turning Hand form row in Data/forms.csv
+	// (wind-up 0.08, active 0.16, recovery 0.50); the attacker
+	// stagger is document 02.
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float ParryActiveFrom = 0.08f;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float ParryActiveTo = 0.24f;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float ParryTotalDuration = 0.74f;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float ParryStaggerDuration = 2.5f;
+
 protected:
 	void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -287,6 +392,20 @@ private:
 	// when the stagger was armed (handled, whether or not it
 	// finished), false when there is no armed stagger.
 	bool AdvanceGuardBreakStagger(float DeltaSeconds);
+
+	// Counts a parry stagger down to Idle, clearing the
+	// open-to-critical flag on expiry. Returns true when a
+	// parry stagger was armed.
+	bool AdvanceParryStagger(float DeltaSeconds);
+
+	// Counts a parry in progress down to Idle. Returns true
+	// while Parry is the current state.
+	bool AdvanceParry(float DeltaSeconds);
+
+	// Counts critical and backstab attack timers down while
+	// an attack runs, and clears them when it does not.
+	// Never consumes the Advance tick.
+	bool AdvanceCounterAttackTimers(float DeltaSeconds);
 
 	bool IsMoveWellFormed(const FAshMoveRow& Move) const;
 	bool StartAttackInternal(const FAshMoveRow& Move);
@@ -305,6 +424,20 @@ private:
 	float GuardStrength = 0.80f;   // Wicker Pelta, Data/shields.csv
 	FVector Facing = FVector::ForwardVector;
 	float GuardBreakStaggerRemaining = 0.f;
+
+	// Parry timing: bHasCurrentParry marks a parry started
+	// through TryParry or a direct TryTransitionTo(Parry).
+	bool bHasCurrentParry = false;
+	float ParryElapsed = 0.f;
+	// Parry stagger on the attacker (StaggerFromParry).
+	float ParryStaggerRemaining = 0.f;
+	int32 ParryHitsTaken = 0;
+	bool bIsBoss = false;
+	bool bOpenToCritical = false;
+	// Time left in the current critical / backstab attack.
+	// The critical timer also drives IsInvulnerable.
+	float CriticalAttackRemaining = 0.f;
+	float BackstabAttackRemaining = 0.f;
 
 	UAshMath::EAshLoadClass DodgeLoadClass = UAshMath::EAshLoadClass::Light;
 	UAshMath::FDodgeParams CurrentDodgeParams{};
