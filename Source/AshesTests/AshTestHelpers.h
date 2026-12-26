@@ -176,6 +176,54 @@ public:
 	}
 };
 
+// Records UAshStatsComponent::OnDied broadcasts so tests can
+// count them (once per crossing to zero health).
+UCLASS()
+class UDiedRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+
+	UFUNCTION()
+	void HandleDied()
+	{
+		++EventCount;
+	}
+};
+
+// Records UAshObolComponent::OnObolsDropped and
+// OnObolsPickedUp broadcasts so tests can count them and read
+// the amount and drop location each one carried.
+UCLASS()
+class UObolRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 DroppedEventCount = 0;
+	int32 LastDroppedAmount = -1;
+	FVector LastDropLocation = FVector::ZeroVector;
+	int32 PickedUpEventCount = 0;
+	int32 LastPickedUpAmount = -1;
+
+	UFUNCTION()
+	void HandleDropped(int32 Amount, const FVector& Location)
+	{
+		++DroppedEventCount;
+		LastDroppedAmount = Amount;
+		LastDropLocation = Location;
+	}
+
+	UFUNCTION()
+	void HandlePickedUp(int32 Amount)
+	{
+		++PickedUpEventCount;
+		LastPickedUpAmount = Amount;
+	}
+};
+
 // Records UAshCombatComponent::OnStateChanged broadcasts so
 // tests can count them and read the previous/new pair.
 UCLASS()

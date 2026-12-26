@@ -92,7 +92,19 @@ void UAshStatsComponent::TakeDamage(float Amount)
 	{
 		return;
 	}
+	const bool bWasAlive = Health > 0.f;
 	Health = FMath::Max(0.f, Health - Amount);
+	if (bWasAlive && Health <= 0.f)
+	{
+		// Crossing to zero: combat goes Dead (a no-op when
+		// already Dead or unlinked), then OnDied reports the
+		// death once, so the player drops its obols here.
+		if (CombatComponent != nullptr)
+		{
+			CombatComponent->TryTransitionTo(EAshCombatState::Dead);
+		}
+		OnDied.Broadcast();
+	}
 }
 
 float UAshStatsComponent::ApplyFallDamage(float FallDistanceM)

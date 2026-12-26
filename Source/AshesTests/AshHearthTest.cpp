@@ -171,15 +171,21 @@ bool FAshHearthRespawnEnemiesTest::RunTest(const FString& Parameters)
 	Boss->GetAshStatsComponent()->SetIsBoss(true);
 	Boss->GetAshCombatComponent()->SetIsBoss(true);
 
-	DeadHusk->GetAshStatsComponent()->TakeDamage(120.f);
-	TestTrue(TEXT("First Husk is dead before rest"), DeadHusk->GetAshStatsComponent()->IsDead());
+	// Attack first, then die: death moves combat to Dead
+	// (M1-21), so a dead enemy can no longer enter Attack.
 	TestTrue(TEXT("First Husk can enter Attack"),
 		DeadHusk->GetAshCombatComponent()->TryTransitionTo(EAshCombatState::Attack));
+	DeadHusk->GetAshStatsComponent()->TakeDamage(120.f);
+	TestTrue(TEXT("First Husk is dead before rest"), DeadHusk->GetAshStatsComponent()->IsDead());
+	TestEqual(TEXT("Death moved the Husk to Dead"),
+		DeadHusk->GetAshCombatComponent()->GetState(), EAshCombatState::Dead);
 	HurtHusk->GetAshStatsComponent()->TakeDamage(50.f);
-	Boss->GetAshStatsComponent()->TakeDamage(120.f);
-	TestTrue(TEXT("Boss is dead before rest"), Boss->GetAshStatsComponent()->IsDead());
 	TestTrue(TEXT("Boss can enter Attack"),
 		Boss->GetAshCombatComponent()->TryTransitionTo(EAshCombatState::Attack));
+	Boss->GetAshStatsComponent()->TakeDamage(120.f);
+	TestTrue(TEXT("Boss is dead before rest"), Boss->GetAshStatsComponent()->IsDead());
+	TestEqual(TEXT("Death moved the Boss to Dead"),
+		Boss->GetAshCombatComponent()->GetState(), EAshCombatState::Dead);
 
 	AAshHearth* Hearth = NewObject<AAshHearth>();
 	Hearth->HearthId = TEXT("H_Respawn");
@@ -205,8 +211,8 @@ bool FAshHearthRespawnEnemiesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Hurt Husk refilled"), HurtHusk->GetAshStatsComponent()->GetHealth(), 120.f, 1e-4f);
 	TestEqual(TEXT("Boss health untouched by rest"), Boss->GetAshStatsComponent()->GetHealth(), 0.f, 1e-4f);
 	TestTrue(TEXT("Boss stays dead"), Boss->GetAshStatsComponent()->IsDead());
-	TestEqual(TEXT("Boss combat state untouched"),
-		Boss->GetAshCombatComponent()->GetState(), EAshCombatState::Attack);
+	TestEqual(TEXT("Boss combat state untouched (still Dead)"),
+		Boss->GetAshCombatComponent()->GetState(), EAshCombatState::Dead);
 
 	// Unregistering takes an enemy out of the next rest.
 	TestTrue(TEXT("Unregister hurt Husk"), Hearth->UnregisterEnemy(HurtHusk));

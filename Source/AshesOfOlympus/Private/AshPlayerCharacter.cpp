@@ -8,6 +8,8 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "AshLockOnComponent.h"
+#include "AshObolComponent.h"
+#include "AshStatsComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 
@@ -24,6 +26,7 @@ const TCHAR* CrouchActionPath = TEXT("/Game/Ashes/Input/IA_Crouch.IA_Crouch");
 AAshPlayerCharacter::AAshPlayerCharacter()
 {
 	LockOnComponent = CreateDefaultSubobject<UAshLockOnComponent>(TEXT("AshLockOn"));
+	ObolComponent = CreateDefaultSubobject<UAshObolComponent>(TEXT("AshObols"));
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -147,10 +150,24 @@ void AAshPlayerCharacter::ApplyCapsuleHeight()
 	}
 }
 
+int32 AAshPlayerCharacter::DropObolsOnDeath()
+{
+	return ObolComponent != nullptr ? ObolComponent->DropAllAt(GetActorLocation()) : 0;
+}
+
+void AAshPlayerCharacter::OnStatsDied()
+{
+	DropObolsOnDeath();
+}
+
 void AAshPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	ApplyMovementSettings();
+	if (UAshStatsComponent* Stats = GetAshStatsComponent())
+	{
+		Stats->OnDied.AddDynamic(this, &AAshPlayerCharacter::OnStatsDied);
+	}
 }
 
 void AAshPlayerCharacter::LoadDefaultInputAssets()

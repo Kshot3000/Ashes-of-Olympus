@@ -54,6 +54,7 @@ struct FAshHit
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshHitResolved, const FAshHit&, Hit, float, DamageDealt);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAshStagger, float, StaggerDuration);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAshDied);
 
 UCLASS(ClassGroup=(Ashes), meta=(BlueprintSpawnableComponent))
 class ASHESOFOLYMPUS_API UAshStatsComponent : public UActorComponent
@@ -102,6 +103,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Poise")
 	FOnAshStagger OnStagger;
 	bool IsDead() const { return Health <= 0.f; }
+
+	// Fired once when health crosses to zero, and again for
+	// each later death after a refill revives the owner. On
+	// death the linked combat component also moves to Dead
+	// (M1-21); the player listens here to drop its obols at
+	// the death spot. Further damage at zero health does
+	// not re-fire it.
+	UPROPERTY(BlueprintAssignable, Category = "Death")
+	FOnAshDied OnDied;
 
 	// Spend stamina for an action. An action may start with any
 	// stamina above zero, and a spend may reach zero but not go

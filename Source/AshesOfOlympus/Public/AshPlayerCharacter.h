@@ -8,6 +8,7 @@ class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
 class UAshLockOnComponent;
+class UAshObolComponent;
 class USpringArmComponent;
 
 // The player: camera on a spring arm and Enhanced Input, on top of
@@ -30,6 +31,13 @@ public:
 	AAshPlayerCharacter();
 
 	UAshLockOnComponent* GetAshLockOnComponent() const { return LockOnComponent; }
+	UAshObolComponent* GetAshObolComponent() const { return ObolComponent; }
+
+	// Drop every carried obol at the current actor location
+	// and return how many dropped (document 02, M1-21). The
+	// OnDied handler calls this when health reaches zero;
+	// calling it directly is what tests use with no world.
+	int32 DropObolsOnDeath();
 
 	// Camera-relative movement: the input is (right, forward) and
 	// the yaw is the controller's. Returns a unit direction in the
@@ -67,6 +75,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashes")
 	TObjectPtr<UAshLockOnComponent> LockOnComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashes")
+	TObjectPtr<UAshObolComponent> ObolComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
@@ -119,6 +130,10 @@ protected:
 
 private:
 	void LoadDefaultInputAssets();
+	// OnDied handler: drop the carried obols where the
+	// player fell. Bound once in BeginPlay.
+	UFUNCTION()
+	void OnStatsDied();
 	// Resize the capsule for the current crouch state, directly,
 	// so it holds with no world and no movement tick. Safe with
 	// no capsule.
