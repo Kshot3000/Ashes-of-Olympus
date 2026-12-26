@@ -1,0 +1,93 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "AshCharacterBase.h"
+#include "AshPlayerCharacter.generated.h"
+
+class UCameraComponent;
+class UInputAction;
+class UInputMappingContext;
+class USpringArmComponent;
+
+// The player: camera on a spring arm and Enhanced Input, on top of
+// AAshCharacterBase's stats and combat components (document 05).
+// Controls are document 02: Move / camera on WASD + mouse and the
+// left / right sticks, sprint held on Space / B, jump on F / A.
+// The mapping context and actions load from /Game/Ashes/Input by
+// path when no asset is assigned, so a level only needs the
+// character. Walk, sprint and jump speeds are EditAnywhere
+// defaults: document 02 gives no movement speeds, so these are
+// starting values, tunable without recompiling.
+UCLASS()
+class ASHESOFOLYMPUS_API AAshPlayerCharacter : public AAshCharacterBase
+{
+	GENERATED_BODY()
+
+public:
+	AAshPlayerCharacter();
+
+	// Camera-relative movement: the input is (right, forward) and
+	// the yaw is the controller's. Returns a unit direction in the
+	// ground plane (zero for a near-zero input); Move() passes the
+	// input's length through as the magnitude, so an analogue stick
+	// can walk slowly.
+	static FVector ComputeMoveDirection(const FVector2D& Input, float YawDegrees);
+	static float GetMoveSpeed(bool bSprinting, float WalkSpeed, float SprintSpeed);
+
+	// Input handlers (bound in SetupPlayerInputComponent). Move
+	// feeds the movement component; Look turns the controller;
+	// SetSprinting holds the run state and re-applies the speed;
+	// TryJump sets the jump flag and the movement component
+	// decides whether the ground allows it.
+	void Move(const FVector2D& Input);
+	void Look(const FVector2D& Input);
+	void SetSprinting(bool bSprinting);
+	bool IsSprinting() const { return bSprinting; }
+	void TryJump();
+
+	// Push Walk/Sprint speed and JumpVelocity onto the movement
+	// component from the current settings. Safe with no world.
+	void ApplyMovementSettings();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<USpringArmComponent> CameraBoom;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<UCameraComponent> FollowCamera;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float WalkSpeed = 320.f; // cm/s
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float SprintSpeed = 600.f; // cm/s
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float JumpVelocity = 700.f; // cm/s
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float CameraArmLength = 400.f; // cm
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> MoveAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> LookAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> SprintAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> JumpAction;
+
+protected:
+	void BeginPlay() override;
+	void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+private:
+	void LoadDefaultInputAssets();
+
+	bool bSprinting = false;
+};
