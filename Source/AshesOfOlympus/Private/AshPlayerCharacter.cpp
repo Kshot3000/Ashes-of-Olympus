@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "AshLockOnComponent.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 
@@ -22,6 +23,8 @@ const TCHAR* CrouchActionPath = TEXT("/Game/Ashes/Input/IA_Crouch.IA_Crouch");
 
 AAshPlayerCharacter::AAshPlayerCharacter()
 {
+	LockOnComponent = CreateDefaultSubobject<UAshLockOnComponent>(TEXT("AshLockOn"));
+
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->TargetArmLength = CameraArmLength;

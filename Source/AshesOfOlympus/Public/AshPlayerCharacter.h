@@ -7,6 +7,7 @@
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class UAshLockOnComponent;
 class USpringArmComponent;
 
 // The player: camera on a spring arm and Enhanced Input, on top of
@@ -27,6 +28,8 @@ class ASHESOFOLYMPUS_API AAshPlayerCharacter : public AAshCharacterBase
 
 public:
 	AAshPlayerCharacter();
+
+	UAshLockOnComponent* GetAshLockOnComponent() const { return LockOnComponent; }
 
 	// Camera-relative movement: the input is (right, forward) and
 	// the yaw is the controller's. Returns a unit direction in the
@@ -61,6 +64,9 @@ public:
 	// Push Walk/Sprint speed and JumpVelocity onto the movement
 	// component from the current settings. Safe with no world.
 	void ApplyMovementSettings();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashes")
+	TObjectPtr<UAshLockOnComponent> LockOnComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;

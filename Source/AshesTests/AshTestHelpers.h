@@ -88,6 +88,27 @@ public:
 	}
 };
 
+// Records UAshLockOnComponent::OnLockChanged broadcasts so tests
+// can count them and read the locked state and id each one carried.
+UCLASS()
+class ULockOnRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	bool LastLocked = false;
+	FName LastLockedId;
+
+	UFUNCTION()
+	void HandleLockChanged(bool bLocked, FName LockedId)
+	{
+		++EventCount;
+		LastLocked = bLocked;
+		LastLockedId = LockedId;
+	}
+};
+
 // Records UAshCombatComponent::OnStateChanged broadcasts so
 // tests can count them and read the previous/new pair.
 UCLASS()
