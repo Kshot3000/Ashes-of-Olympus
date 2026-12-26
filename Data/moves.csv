@@ -6,3 +6,7 @@ M_SwordHeavy,Player,Sword heavy,SwordHeavy,0.55,0.14,0.65,0.95,1.50,38,22,0,200,
 M_SwordHeavyCharged,Player,Sword heavy charged,SwordHeavyCharged,1.15,0.16,0.70,1.60,2.30,65,30,0,200,0,true,true
 M_RunningAttack,Player,Running attack,RunningAttack,0.32,0.14,0.60,0.80,1.15,24,18,0,200,0,true,true
 M_JumpAttack,Player,Jump attack,JumpAttack,0.00,0.18,0.55,0.35,1.40,40,20,0,200,0,true,true
+M_HuskSwipe,Enemy,Husk swipe,HuskSwipe,0.45,0.12,0.50,0.70,0.80,20,10,0,200,1.0,true,true
+M_HuskLunge,Enemy,Husk lunge,HuskLunge,0.60,0.15,0.60,0.90,1.10,26,12,150,350,2.0,true,true
+M_CoinGrab,Enemy,Coin-Eater grab,CoinGrab,0.50,0.12,0.50,0.75,0.90,24,12,0,180,1.5,true,true
+M_CoinSweep,Enemy,Coin-Eater sweep,CoinSweep,0.65,0.14,0.65,0.95,1.20,30,14,100,300,2.5,true,true

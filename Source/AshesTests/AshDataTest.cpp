@@ -304,13 +304,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshMovesFilesTest,
 
 bool FAshMovesFilesTest::RunTest(const FString& Parameters)
 {
-	// The real file loads: the seven attacks from document 02.
+	// The real file loads: the seven player attacks from
+	// document 02, plus the Husk and Coin-Eater moves (M1-19).
 	const FString MovesPath = FPaths::ProjectDir() / TEXT("Data/moves.csv");
 	TArray<FAshMoveRow> Moves;
 	FString Error;
 	TestTrue(TEXT("Data/moves.csv loads"), UAshDataSubsystem::LoadMovesFromFile(MovesPath, Moves, Error));
-	TestEqual(TEXT("Seven moves in Data/moves.csv"), Moves.Num(), 7);
-	if (Moves.Num() == 7)
+	TestEqual(TEXT("Eleven moves in Data/moves.csv"), Moves.Num(), 11);
+	if (Moves.Num() == 11)
 	{
 		TestEqual(TEXT("Sword light 1 WindUp from file"), Moves[0].WindUp, 0.35f, 1e-4f);
 		TestEqual(TEXT("Sword light 1 Active from file"), Moves[0].Active, 0.12f, 1e-4f);
@@ -324,6 +325,17 @@ bool FAshMovesFilesTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Jump attack WindUp is in air (0)"), Moves[6].WindUp, 0.f, 1e-4f);
 		TestEqual(TEXT("Jump attack CancelAt is landing + 0.35"), Moves[6].CancelAt, 0.35f, 1e-4f);
 		TestEqual(TEXT("Jump attack DamageMult from file"), Moves[6].DamageMult, 1.40f, 1e-4f);
+		// The four enemy moves (M1-19): every one is an enemy
+		// move with a wind-up of at least 0.4 seconds.
+		for (int32 I = 7; I < 11; ++I)
+		{
+			TestTrue(TEXT("Enemy move is owned by Enemy"), Moves[I].Owner == TEXT("Enemy"));
+			TestTrue(TEXT("Enemy move wind-up is at least 0.4 s"), Moves[I].WindUp >= 0.4f);
+		}
+		TestEqual(TEXT("Husk swipe MaxRange from file"), Moves[7].MaxRange, 200.f, 1e-4f);
+		TestEqual(TEXT("Husk lunge MinRange from file"), Moves[8].MinRange, 150.f, 1e-4f);
+		TestEqual(TEXT("Coin-Eater grab MaxRange from file"), Moves[9].MaxRange, 180.f, 1e-4f);
+		TestEqual(TEXT("Coin-Eater sweep MaxRange from file"), Moves[10].MaxRange, 300.f, 1e-4f);
 	}
 
 	// LoadAll stores moves for lookup by Id.
@@ -338,7 +350,7 @@ bool FAshMovesFilesTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Found move WindUp"), Move.WindUp, 1.15f, 1e-4f);
 		FAshMoveRow Unknown;
 		TestFalse(TEXT("FindMove refuses unknown Id"), Data->FindMove(TEXT("M_Nope"), Unknown));
-		TestEqual(TEXT("Move count stored"), Data->GetMoves().Num(), 7);
+		TestEqual(TEXT("Move count stored"), Data->GetMoves().Num(), 11);
 	}
 	return true;
 }
