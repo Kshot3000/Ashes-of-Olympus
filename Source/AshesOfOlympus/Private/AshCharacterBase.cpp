@@ -1,5 +1,6 @@
 #include "AshCharacterBase.h"
 #include "AshCombatComponent.h"
+#include "AshHitFeedbackComponent.h"
 #include "AshStatsComponent.h"
 #include "Components/CapsuleComponent.h"
 
@@ -16,4 +17,8 @@ AAshCharacterBase::AAshCharacterBase()
 	// checks this component's invulnerability through the reverse
 	// link SetStatsComponent makes.
 	CombatComponent->SetStatsComponent(StatsComponent);
+	// Hit feedback listens to this character's own incoming
+	// hits; it never feeds back into the outcome.
+	HitFeedbackComponent = CreateDefaultSubobject<UAshHitFeedbackComponent>(TEXT("AshHitFeedback"));
+	HitFeedbackComponent->AttachToStats(StatsComponent);
 }

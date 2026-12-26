@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "AshCombatComponent.h"
+#include "AshHitFeedbackComponent.h"
+#include "AshMath.h"
 #include "AshStatsComponent.h"
 #include "AshTestHelpers.generated.h"
 
@@ -106,6 +108,30 @@ public:
 		++EventCount;
 		LastLocked = bLocked;
 		LastLockedId = LockedId;
+	}
+};
+
+// Records UAshHitFeedbackComponent::OnHitFeedback broadcasts so
+// tests can count them and read the tier, hit and damage each one
+// carried. This is the sound / sparks / flinch presentation hook.
+UCLASS()
+class UHitFeedbackRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	EAshHitTier LastTier = EAshHitTier::Light;
+	FAshHit LastHit;
+	float LastDamageDealt = -1.f;
+
+	UFUNCTION()
+	void HandleHitFeedback(EAshHitTier Tier, const FAshHit& Hit, float DamageDealt)
+	{
+		++EventCount;
+		LastTier = Tier;
+		LastHit = Hit;
+		LastDamageDealt = DamageDealt;
 	}
 };
 

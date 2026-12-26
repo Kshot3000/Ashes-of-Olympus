@@ -42,6 +42,14 @@ struct FAshHit
 	UPROPERTY(EditAnywhere) FName Element;
 	UPROPERTY(EditAnywhere) bool bCanBeGuarded = true;
 	UPROPERTY(EditAnywhere) bool bCanBeParried = true;
+	// Hit-stop tier (M1-16, document 02): a heavy swing or a
+	// critical hit freezes longer than a light one. The hitbox
+	// sets bIsHeavy from the move's AnimTag ("Heavy" convention,
+	// as UAshCombatComponent::IsHeavyMove); a caller that starts
+	// a critical attack sets bIsCritical. Both default false, so
+	// a plain hit is light.
+	UPROPERTY(EditAnywhere) bool bIsHeavy = false;
+	UPROPERTY(EditAnywhere) bool bIsCritical = false;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshHitResolved, const FAshHit&, Hit, float, DamageDealt);

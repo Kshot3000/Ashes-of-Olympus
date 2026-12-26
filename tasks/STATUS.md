@@ -2,6 +2,10 @@
 
 Newest at the top. Keep the last 20 entries and delete older ones.
 
+- 2026-12-26 (M1-16): Hit feedback done. New `UAshHitFeedbackComponent` listens only to `OnHitResolved` and decides, never feeds back into the outcome: hit-stop 0.05/0.09/0.14 s by tier (via `UAshMath`, classified by new `FAshHit::bIsHeavy`/`bIsCritical`, set by the hitbox from the AnimTag Heavy convention and `SetSwingIsCritical`), shake small on heavy / large on critical fading over 0.25 s, scaled by the 0..1 `SetShakeScale` slider, rumble lasting exactly the hit-stop. Sound, sparks and flinch are the `OnHitFeedback` broadcast for every landed hit, staggered or not; no assets exist yet, so a presentation listener holds the references. Wired into `AAshCharacterBase`, attached to its stats.
+- Saw: tests first failed on the missing component, then on a UHT limit (a delegate cannot carry the plain `UAshMath` enum, so the component has its own `EAshHitTier`), then on test sequencing. `TEST_FILTER=System.Ashes.Feedback`: 4 passed; full `scripts/check.sh` all ok. The `DoesNotChangeOutcome` test applies the same hits to a bare and a feedback-backed stats component with feedback on and off and gets identical health/poise.
+- Next: M1-14 still blocked on Kshot downloading the Quaternius CC0 pack; M1-15 needs those clips. First free task is M1-17 (enemy base: sight, sound, home, giving up). M1-12c's human Play check in `L_Flat` is still open.
+
 - 2026-12-26 (M1-14): Blocked, not ticked, nothing imported. Live Fab listing checked: 5.4–5.9, Free, Standard License, complete-project download only, and "Allows usage with AI: No". No local copy exists anywhere on this PC, and the player still has no mesh or AnimInstance to animate.
 - Saw: no download attempted — a Fab transaction needs an Epic/Fab account and accepting the licence (forbidden for the agent), and docs/04 bars NoAI assets until Kshot decides. Full entry and one question in `tasks/BLOCKED.md`.
 - Next: Kshot's answer on M1-14 (download it himself and clear the NoAI handling, or rewrite M1-14 to a CC0 pack). M1-12c's human Play check in `L_Flat` is still open too.

@@ -49,6 +49,12 @@ bool UAshHitboxComponent::BeginSwing(const FAshMoveRow& Move, float InAttackValu
 void UAshHitboxComponent::EndSwing()
 {
 	bSwingActive = false;
+	bSwingIsCritical = false;
+}
+
+void UAshHitboxComponent::SetSwingIsCritical(bool bCritical)
+{
+	bSwingIsCritical = bCritical;
 }
 
 bool UAshHitboxComponent::GetCurrentMove(FAshMoveRow& OutMove) const
@@ -131,6 +137,11 @@ TArray<FName> UAshHitboxComponent::PerformSweep(const FVector& From, const FVect
 		Hit.Element = TEXT("Physical");
 		Hit.bCanBeGuarded = CurrentMove.bCanBeGuarded;
 		Hit.bCanBeParried = CurrentMove.bCanBeParried;
+		// Same "Heavy" in AnimTag convention as
+		// UAshCombatComponent::IsHeavyMove; the critical flag
+		// comes from SetSwingIsCritical.
+		Hit.bIsHeavy = CurrentMove.AnimTag.ToString().Contains(TEXT("Heavy"));
+		Hit.bIsCritical = bSwingIsCritical;
 		Target.Stats->ApplyHit(Hit);
 
 		HitTargetIds.Add(Pair.Key);

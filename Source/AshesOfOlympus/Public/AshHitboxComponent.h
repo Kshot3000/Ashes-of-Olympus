@@ -23,10 +23,14 @@
 // defines reach; no separate range check is made.
 //
 // Hit building: each new hit becomes an FAshHit from the swing's
-// move (multiplier, poise damage, guard/parry flags), the
-// attack value given to BeginSwing, and the sweep direction, and
-// goes through UAshStatsComponent::ApplyHit. Targets with no
-// stats component are skipped and not recorded as hit.
+// move (multiplier, poise damage, guard/parry flags, and the
+// heavy flag from the AnimTag "Heavy" convention), the
+// attack value given to BeginSwing, and the sweep direction,
+// and goes through UAshStatsComponent::ApplyHit. Targets with
+// no stats component are skipped and not recorded as hit.
+// A swing started by a critical attack carries the critical
+// flag through SetSwingIsCritical (cleared by EndSwing), so
+// hit feedback (M1-16) can use the 0.14 s tier.
 class AActor;
 
 struct FAshHitboxTarget
@@ -62,7 +66,13 @@ public:
 		AActor* Attacker = nullptr);
 
 	// Stop the swing: no further PerformSweep hits anything.
+	// Also clears the critical flag set by SetSwingIsCritical.
 	void EndSwing();
+
+	// Flag the next swing's hits as critical (hit feedback's
+	// 0.14 s tier). Set before BeginSwing; EndSwing clears it.
+	void SetSwingIsCritical(bool bCritical);
+	bool GetSwingIsCritical() const { return bSwingIsCritical; }
 
 	bool IsSwingActive() const { return bSwingActive; }
 	bool HasCurrentMove() const { return bSwingActive; }
@@ -100,6 +110,7 @@ private:
 	static constexpr float HitEpsilon = 1e-4f;
 
 	bool bSwingActive = false;
+	bool bSwingIsCritical = false;
 	FAshMoveRow CurrentMove;
 	float AttackValue = 0.f;
 	FVector CurrentCenter = FVector::ZeroVector;

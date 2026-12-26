@@ -39,7 +39,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [x] **M1-13** Lock-on. *Check: switches targets, and drops after 1.5 seconds without sight.*
 - [ ] **M1-14** Bring in the free Standard tier of the Quaternius Universal Animation Library (CC0, https://quaternius.itch.io/universal-animation-library) for movement, under `Content/ThirdParty/`. Log it in ASSETS. For now this replaces the Game Animation Sample named in document 05 (provisional: chosen by the project coordinator, not by Kshot; revert this commit to undo). Keep clips behind assignable references so they can be swapped later. *Check: no foot sliding visible in three shots.*
 - [ ] **M1-15** Attack, dodge, hit and guard clips, speed-matched to the data. *Check: no rate warning in the log.*
-- [ ] **M1-16** Hit-stop, shake, rumble, sparks and sounds, all from `OnHitResolved`. *Check: turning them off changes no test result.*
+- [x] **M1-16** Hit-stop, shake, rumble, sparks and sounds, all from `OnHitResolved`. *Check: turning them off changes no test result.*
 - [ ] **M1-17** Enemy base: sight, sound, home, giving up. *Check: tests on each distance in document 02.*
 - [ ] **M1-18** `UAshAttackPicker`. *Check: 10,000 simulated choices never give the same attack three times running.*
 - [ ] **M1-19** Shore Husk and Coin-Eater in grey shapes. *Check: at most two attack at once out of five.*
