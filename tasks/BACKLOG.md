@@ -31,7 +31,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [x] **M1-09** Dodge with the three load classes. *Check: hits inside the invulnerable time do nothing, and one 0.01 after it lands.*
 - [x] **M1-10** Guard and guard break. *Check: tests on the arc, stamina loss and break.*
 - [x] **M1-11** Parry, critical hit, backstab. *Check: tests on the window's edges.*
-- [ ] **M1-11b** Answering Blow, two-handing and fall damage, from document 09. *Check: tests at the edges of each rule.*
+- [x] **M1-11b** Answering Blow, two-handing and fall damage, from document 09. *Check: tests at the edges of each rule.*
 - [ ] **M1-12** Player character, camera and gamepad and keyboard input. *Check: walk, run and jump around a flat map.*
 - [ ] **M1-12b** Crouch: quieter, slower, harder to see. *Check: noise distances match document 02.*
 - [ ] **M1-13** Lock-on. *Check: switches targets, and drops after 1.5 seconds without sight.*

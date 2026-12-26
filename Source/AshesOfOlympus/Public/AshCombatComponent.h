@@ -304,6 +304,25 @@ public:
 	bool TryBackstab(const FAshMoveRow& Move, float DistanceM, float AngleBehindDegrees, bool bTargetAware);
 	bool IsCurrentAttackBackstab() const { return State == EAshCombatState::Attack && BackstabAttackRemaining > 0.f; }
 
+	// Answering Blow (document 09): after a blocked hit that does
+	// not break the guard, UAshStatsComponent calls
+	// RecordBlockedHit, opening a 0.4 second window. A heavy move
+	// started in Guard or Idle inside the window runs with the
+	// UAshMath::GetAnsweringBlowParams wind-up, damage, poise
+	// and cost, keeping the heavy's active and recovery. A
+	// refusal spends nothing and keeps the window; a start
+	// consumes it. IsCurrentAnsweringBlow reports the running
+	// blow, whose values live on the current move.
+	static bool IsHeavyMove(const FAshMoveRow& Move);
+	bool TryAnsweringBlow(const FAshMoveRow& Move);
+	bool IsAnsweringBlowWindowOpen() const { return bAnsweringBlowWindowArmed; }
+	float GetAnsweringBlowTimeRemaining() const;
+	bool IsCurrentAnsweringBlow() const { return State == EAshCombatState::Attack && AnsweringBlowAttackRemaining > 0.f; }
+	// Arms the Answering Blow window. Called by
+	// UAshStatsComponent::ApplyHit only for a guarded hit that
+	// does not break the guard; a second block refreshes it.
+	void RecordBlockedHit();
+
 	// The DamageMult a hit built from Move carries right now:
 	// the move's own, folded by 3.0 during a critical attack
 	// or 2.5 during a backstab, else unchanged. Callers fold
@@ -403,9 +422,16 @@ private:
 	bool AdvanceParry(float DeltaSeconds);
 
 	// Counts critical and backstab attack timers down while
-	// an attack runs, and clears them when it does not.
-	// Never consumes the Advance tick.
+	// an attack runs, and clears them when it does not. Also
+	// counts the Answering Blow window down (it runs in Guard
+	// and Idle too), so this pass must stay in the Advance
+	// handler chain. Never consumes the Advance tick.
 	bool AdvanceCounterAttackTimers(float DeltaSeconds);
+
+	// Counts the Answering Blow window down and closes it once
+	// it passes the document 09 duration, inclusive at the edge.
+	// Called from AdvanceCounterAttackTimers.
+	void AdvanceAnsweringBlowWindow(float DeltaSeconds);
 
 	bool IsMoveWellFormed(const FAshMoveRow& Move) const;
 	bool StartAttackInternal(const FAshMoveRow& Move);
@@ -438,6 +464,11 @@ private:
 	// The critical timer also drives IsInvulnerable.
 	float CriticalAttackRemaining = 0.f;
 	float BackstabAttackRemaining = 0.f;
+	// Answering Blow: time since the last funded blocked hit,
+	// and time left in the current Answering Blow attack.
+	bool bAnsweringBlowWindowArmed = false;
+	float AnsweringBlowElapsed = 0.f;
+	float AnsweringBlowAttackRemaining = 0.f;
 
 	UAshMath::EAshLoadClass DodgeLoadClass = UAshMath::EAshLoadClass::Light;
 	UAshMath::FDodgeParams CurrentDodgeParams{};

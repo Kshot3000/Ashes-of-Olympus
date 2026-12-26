@@ -192,16 +192,23 @@ float UAshCombatComponent::GetEffectiveHitMultiplier(const FAshMoveRow& Move) co
 
 bool UAshCombatComponent::AdvanceCounterAttackTimers(float DeltaSeconds)
 {
+	// The Answering Blow window runs in Guard and Idle too,
+	// so it ticks here, in the pass Advance always reaches
+	// when no stagger or parry is consuming the tick.
+	AdvanceAnsweringBlowWindow(DeltaSeconds);
+
 	if (State != EAshCombatState::Attack || !bHasCurrentMove)
 	{
-		// An interruption or a finished attack ends both
+		// An interruption or a finished attack ends all
 		// timers, so a stale flag can never fold a
 		// multiplier into a later, ordinary attack.
 		CriticalAttackRemaining = 0.f;
 		BackstabAttackRemaining = 0.f;
+		AnsweringBlowAttackRemaining = 0.f;
 		return false;
 	}
 	CriticalAttackRemaining = FMath::Max(0.f, CriticalAttackRemaining - DeltaSeconds);
 	BackstabAttackRemaining = FMath::Max(0.f, BackstabAttackRemaining - DeltaSeconds);
+	AnsweringBlowAttackRemaining = FMath::Max(0.f, AnsweringBlowAttackRemaining - DeltaSeconds);
 	return false;
 }

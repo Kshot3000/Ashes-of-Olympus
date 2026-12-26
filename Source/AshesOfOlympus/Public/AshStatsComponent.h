@@ -110,6 +110,11 @@ public:
 	// do nothing. Does not touch the stamina delay.
 	void TakeDamage(float Amount);
 
+	// Fall damage (document 09): the UAshMath::FallDamage
+	// fraction of max health for the distance fallen, taken
+	// as direct health loss. Returns the damage dealt.
+	float ApplyFallDamage(float FallDistanceM);
+
 	// The one damage entry point. A dead target, a hit with a
 	// non-positive attack value or multiplier, or a target
 	// inside its dodge's invulnerable window (checked through

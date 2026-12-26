@@ -95,6 +95,13 @@ void UAshStatsComponent::TakeDamage(float Amount)
 	Health = FMath::Max(0.f, Health - Amount);
 }
 
+float UAshStatsComponent::ApplyFallDamage(float FallDistanceM)
+{
+	const float Damage = UAshMath::FallDamage(FallDistanceM, (float)MaxHealth);
+	TakeDamage(Damage);
+	return Damage;
+}
+
 bool UAshStatsComponent::IsGuarding() const
 {
 	return bGuarding || (CombatComponent != nullptr && CombatComponent->IsGuarding());
@@ -158,6 +165,12 @@ void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 		else if (Cost > 0.f)
 		{
 			TrySpendStamina(Cost);
+		}
+		// Only a funded block opens the Answering Blow
+		// window; a breaking hit staggers instead.
+		if (!bBreaks)
+		{
+			CombatComponent->RecordBlockedHit();
 		}
 		TakeDamage(Damage);
 		if (bBreaks)

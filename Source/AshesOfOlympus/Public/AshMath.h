@@ -88,4 +88,32 @@ public:
 	// Backstab: within 1.5 m and 45 degrees behind an unaware enemy.
 	// AngleBehindDegrees is the deviation from directly behind (0 = behind).
 	static bool IsBackstab(float DistanceM, float AngleBehindDegrees, bool bTargetAware);
+
+	// Two-handing (document 09): the Strength used for scaling
+	// counts as 1.5 times higher, capped at 99. Pass the result
+	// as the Strength argument to AttackValue.
+	static float TwoHandedStrength(float Strength);
+
+	// Fall damage (document 09) as a fraction of maximum health:
+	// under 6 m no harm, 6 to 16 m a straight line from 0% to 60%,
+	// 16 to 20 m stays at that 60% cap, over 20 m lethal (1.0).
+	static float FallDamageFraction(float FallDistanceM);
+
+	// Fall damage in health points: the fraction of MaxHealth.
+	static float FallDamage(float FallDistanceM, float MaxHealth);
+
+	// Answering Blow (document 09): a heavy started within Window
+	// seconds of a blocked hit runs with WindUp, DamageMult,
+	// PoiseDamage and StaminaCost, keeping the heavy's active and
+	// recovery.
+	struct FAnsweringBlowParams
+	{
+		float Window = 0.4f;
+		float WindUp = 0.30f;
+		float DamageMult = 1.6f;
+		float PoiseDamage = 55.f;
+		float StaminaCost = 20.f;
+	};
+
+	static FAnsweringBlowParams GetAnsweringBlowParams();
 };

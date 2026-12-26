@@ -169,3 +169,43 @@ bool UAshMath::IsBackstab(float DistanceM, float AngleBehindDegrees, bool bTarge
 {
 	return !bTargetAware && DistanceM <= 1.5f && FMath::Abs(AngleBehindDegrees) <= 45.f;
 }
+
+float UAshMath::TwoHandedStrength(float Strength)
+{
+	return FMath::Min(99.f, Strength * 1.5f);
+}
+
+float UAshMath::FallDamageFraction(float FallDistanceM)
+{
+	if (FallDistanceM > 20.f)
+	{
+		return 1.0f;
+	}
+	if (FallDistanceM < 6.f)
+	{
+		return 0.f;
+	}
+	if (FallDistanceM <= 16.f)
+	{
+		return 0.60f * (FallDistanceM - 6.f) / 10.f;
+	}
+	// 16 to 20 m: the document states no further rise, so the
+	// fraction stays at the 60% cap of the rising band.
+	return 0.60f;
+}
+
+float UAshMath::FallDamage(float FallDistanceM, float MaxHealth)
+{
+	return FallDamageFraction(FallDistanceM) * MaxHealth;
+}
+
+UAshMath::FAnsweringBlowParams UAshMath::GetAnsweringBlowParams()
+{
+	FAnsweringBlowParams Params;
+	Params.Window = 0.4f;
+	Params.WindUp = 0.30f;
+	Params.DamageMult = 1.6f;
+	Params.PoiseDamage = 55.f;
+	Params.StaminaCost = 20.f;
+	return Params;
+}
