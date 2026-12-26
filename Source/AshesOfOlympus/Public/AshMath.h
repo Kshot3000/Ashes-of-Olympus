@@ -116,4 +116,15 @@ public:
 	};
 
 	static FAnsweringBlowParams GetAnsweringBlowParams();
+
+	// Hearing (document 02, "Enemies: shared rules"): enemies hear
+	// sprinting at 12 m, walking at 5 m and crouching at 1.5 m.
+	// Crouching wins over sprinting.
+	static float NoiseDistanceM(bool bCrouched, bool bSprinting);
+
+	// Sight (document 02 and 09): the base sight distance is 18 m.
+	// Tall wheat cuts the distance at which a crouched player is
+	// seen by 60% (40% remains); crouching alone, and wheat alone,
+	// cut nothing.
+	static float SightDistanceM(bool bCrouched, bool bInTallWheat);
 };

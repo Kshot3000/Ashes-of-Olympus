@@ -1,5 +1,5 @@
 #include "AshPlayerCharacter.h"
-
+#include "AshMath.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
@@ -17,6 +17,7 @@ const TCHAR* MoveActionPath = TEXT("/Game/Ashes/Input/IA_Move.IA_Move");
 const TCHAR* LookActionPath = TEXT("/Game/Ashes/Input/IA_Look.IA_Look");
 const TCHAR* SprintActionPath = TEXT("/Game/Ashes/Input/IA_Sprint.IA_Sprint");
 const TCHAR* JumpActionPath = TEXT("/Game/Ashes/Input/IA_Jump.IA_Jump");
+const TCHAR* CrouchActionPath = TEXT("/Game/Ashes/Input/IA_Crouch.IA_Crouch");
 } // namespace
 
 AAshPlayerCharacter::AAshPlayerCharacter()
@@ -50,8 +51,13 @@ FVector AAshPlayerCharacter::ComputeMoveDirection(const FVector2D& Input, float 
 	return Direction.GetSafeNormal();
 }
 
-float AAshPlayerCharacter::GetMoveSpeed(bool bSprinting, float WalkSpeed, float SprintSpeed)
+float AAshPlayerCharacter::GetMoveSpeed(bool bSprinting, bool bCrouched,
+	float WalkSpeed, float SprintSpeed, float CrouchSpeed)
 {
+	if (bCrouched)
+	{
+		return CrouchSpeed;
+	}
 	return bSprinting ? SprintSpeed : WalkSpeed;
 }
 
@@ -83,8 +89,34 @@ void AAshPlayerCharacter::Look(const FVector2D& Input)
 
 void AAshPlayerCharacter::SetSprinting(bool bInSprinting)
 {
+	if (bInSprinting && bCrouching)
+	{
+		// Sprinting stands the player up.
+		bCrouching = false;
+		ApplyCapsuleHeight();
+	}
 	bSprinting = bInSprinting;
 	ApplyMovementSettings();
+}
+
+void AAshPlayerCharacter::SetCrouching(bool bInCrouching)
+{
+	if (bInCrouching == bCrouching)
+	{
+		return;
+	}
+	bCrouching = bInCrouching;
+	if (bCrouching)
+	{
+		bSprinting = false;
+	}
+	ApplyCapsuleHeight();
+	ApplyMovementSettings();
+}
+
+float AAshPlayerCharacter::GetNoiseDistanceM() const
+{
+	return UAshMath::NoiseDistanceM(bCrouching, bSprinting);
 }
 
 void AAshPlayerCharacter::TryJump()
@@ -98,8 +130,17 @@ void AAshPlayerCharacter::ApplyMovementSettings()
 {
 	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
 	{
-		Movement->MaxWalkSpeed = GetMoveSpeed(bSprinting, WalkSpeed, SprintSpeed);
+		Movement->MaxWalkSpeed = GetMoveSpeed(bSprinting, bCrouching, WalkSpeed, SprintSpeed, CrouchSpeed);
 		Movement->JumpZVelocity = JumpVelocity;
+	}
+}
+
+void AAshPlayerCharacter::ApplyCapsuleHeight()
+{
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCapsuleHalfHeight(
+			bCrouching ? CrouchCapsuleHalfHeight : StandingCapsuleHalfHeight);
 	}
 }
 
@@ -130,6 +171,10 @@ void AAshPlayerCharacter::LoadDefaultInputAssets()
 	if (JumpAction == nullptr)
 	{
 		JumpAction = LoadObject<UInputAction>(nullptr, JumpActionPath);
+	}
+	if (CrouchAction == nullptr)
+	{
+		CrouchAction = LoadObject<UInputAction>(nullptr, CrouchActionPath);
 	}
 }
 
@@ -179,5 +224,12 @@ void AAshPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	{
 		EnhancedInput->BindActionValueLambda(JumpAction, ETriggerEvent::Triggered,
 			[this](const FInputActionValue&) { TryJump(); });
+	}
+	if (CrouchAction != nullptr)
+	{
+		EnhancedInput->BindActionValueLambda(CrouchAction, ETriggerEvent::Triggered,
+			[this](const FInputActionValue& Value) { SetCrouching(Value.Get<bool>()); });
+		EnhancedInput->BindActionValueLambda(CrouchAction, ETriggerEvent::Completed,
+			[this](const FInputActionValue&) { SetCrouching(false); });
 	}
 }

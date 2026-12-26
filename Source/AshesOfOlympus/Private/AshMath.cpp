@@ -209,3 +209,25 @@ UAshMath::FAnsweringBlowParams UAshMath::GetAnsweringBlowParams()
 	Params.StaminaCost = 20.f;
 	return Params;
 }
+
+float UAshMath::NoiseDistanceM(bool bCrouched, bool bSprinting)
+{
+	if (bCrouched)
+	{
+		return 1.5f;
+	}
+	if (bSprinting)
+	{
+		return 12.0f;
+	}
+	return 5.0f;
+}
+
+float UAshMath::SightDistanceM(bool bCrouched, bool bInTallWheat)
+{
+	if (bCrouched && bInTallWheat)
+	{
+		return 18.0f * 0.40f;
+	}
+	return 18.0f;
+}

@@ -64,8 +64,8 @@ bool FAshPlayerCharacterMovementMathTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Diagonal is unit length"), (float)AAshPlayerCharacter::ComputeMoveDirection(FVector2D(1.f, 1.f), 0.f).Size(), 1.f, 1e-4f);
 	TestTrue(TEXT("Zero input stays zero"), VecNear(AAshPlayerCharacter::ComputeMoveDirection(FVector2D(0.f, 0.f), 45.f), FVector::ZeroVector));
 
-	TestEqual(TEXT("Walking speed"), AAshPlayerCharacter::GetMoveSpeed(false, 320.f, 600.f), 320.f, 1e-4f);
-	TestEqual(TEXT("Sprinting speed"), AAshPlayerCharacter::GetMoveSpeed(true, 320.f, 600.f), 600.f, 1e-4f);
+	TestEqual(TEXT("Walking speed"), AAshPlayerCharacter::GetMoveSpeed(false, false, 320.f, 600.f, 160.f), 320.f, 1e-4f);
+	TestEqual(TEXT("Sprinting speed"), AAshPlayerCharacter::GetMoveSpeed(true, false, 320.f, 600.f, 160.f), 600.f, 1e-4f);
 	return true;
 }
 

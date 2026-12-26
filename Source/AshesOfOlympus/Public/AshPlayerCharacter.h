@@ -12,12 +12,14 @@ class USpringArmComponent;
 // The player: camera on a spring arm and Enhanced Input, on top of
 // AAshCharacterBase's stats and combat components (document 05).
 // Controls are document 02: Move / camera on WASD + mouse and the
-// left / right sticks, sprint held on Space / B, jump on F / A.
-// The mapping context and actions load from /Game/Ashes/Input by
-// path when no asset is assigned, so a level only needs the
-// character. Walk, sprint and jump speeds are EditAnywhere
-// defaults: document 02 gives no movement speeds, so these are
-// starting values, tunable without recompiling.
+// left / right sticks, sprint held on Space / B, jump on F / A,
+// crouch held on C / L3. The mapping context and actions load from
+// /Game/Ashes/Input by path when no asset is assigned, so a level
+// only needs the character. Walk, sprint, crouch and jump speeds
+// are EditAnywhere defaults: document 02 gives no movement speeds,
+// so these are starting values, tunable without recompiling.
+// Crouching is slower, shrinks the capsule (harder to see) and
+// drops the noise distance to 1.5 m (document 02).
 UCLASS()
 class ASHESOFOLYMPUS_API AAshPlayerCharacter : public AAshCharacterBase
 {
@@ -32,18 +34,29 @@ public:
 	// input's length through as the magnitude, so an analogue stick
 	// can walk slowly.
 	static FVector ComputeMoveDirection(const FVector2D& Input, float YawDegrees);
-	static float GetMoveSpeed(bool bSprinting, float WalkSpeed, float SprintSpeed);
+	// Crouching wins over sprinting, sprinting over walking.
+	static float GetMoveSpeed(bool bSprinting, bool bCrouched,
+		float WalkSpeed, float SprintSpeed, float CrouchSpeed);
 
 	// Input handlers (bound in SetupPlayerInputComponent). Move
 	// feeds the movement component; Look turns the controller;
 	// SetSprinting holds the run state and re-applies the speed;
 	// TryJump sets the jump flag and the movement component
-	// decides whether the ground allows it.
+	// decides whether the ground allows it. SetCrouching holds
+	// the crouch state: it cancels a sprint, applies the crouch
+	// speed and shrinks the capsule. Sprinting stands the player
+	// up again.
 	void Move(const FVector2D& Input);
 	void Look(const FVector2D& Input);
 	void SetSprinting(bool bSprinting);
 	bool IsSprinting() const { return bSprinting; }
+	void SetCrouching(bool bCrouching);
+	bool IsCrouching() const { return bCrouching; }
 	void TryJump();
+
+	// How far enemies hear this player, from UAshMath: 1.5 m
+	// crouching, 12 m sprinting, 5 m walking.
+	float GetNoiseDistanceM() const;
 
 	// Push Walk/Sprint speed and JumpVelocity onto the movement
 	// component from the current settings. Safe with no world.
@@ -60,6 +73,15 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
 	float SprintSpeed = 600.f; // cm/s
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float CrouchSpeed = 160.f; // cm/s
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float StandingCapsuleHalfHeight = 90.f; // cm
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float CrouchCapsuleHalfHeight = 60.f; // cm
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
 	float JumpVelocity = 700.f; // cm/s
@@ -82,12 +104,20 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
 	TObjectPtr<UInputAction> JumpAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> CrouchAction;
+
 protected:
 	void BeginPlay() override;
 	void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 private:
 	void LoadDefaultInputAssets();
+	// Resize the capsule for the current crouch state, directly,
+	// so it holds with no world and no movement tick. Safe with
+	// no capsule.
+	void ApplyCapsuleHeight();
 
 	bool bSprinting = false;
+	bool bCrouching = false;
 };

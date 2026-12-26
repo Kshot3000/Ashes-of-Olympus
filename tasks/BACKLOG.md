@@ -35,7 +35,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [ ] **M1-12** Player character, camera and gamepad and keyboard input. *Check: walk, run and jump around a flat map.* (Split: M1-12a then M1-12c; tick M1-12 when both are ticked.)
 - [x] **M1-12a** Player character C++: `AAshCharacterBase` (stats + combat wired, 1.8 m capsule) and `AAshPlayerCharacter` (spring-arm camera, Enhanced Input bindings, camera-relative Move, Look, sprint speed, jump flag). *Check: `System.Ashes.Player.*` tests pass.*
 - [ ] **M1-12c** Input assets and flat level: build `/Game/Ashes/Input/` actions + mapping context (WASD/mouse, left/right sticks, Space/B sprint, F/A jump) and a flat `L_Flat` level with the player and a PlayerStart, via a `Tools/editor/` script. *Check: walk, run and jump around the flat map in the editor.*
-- [ ] **M1-12b** Crouch: quieter, slower, harder to see. *Check: noise distances match document 02.*
+- [x] **M1-12b** Crouch: quieter, slower, harder to see. *Check: noise distances match document 02.*
 - [ ] **M1-13** Lock-on. *Check: switches targets, and drops after 1.5 seconds without sight.*
 - [ ] **M1-14** Bring in the Game Animation Sample for movement. Log it in ASSETS. *Check: no foot sliding visible in three shots.*
 - [ ] **M1-15** Attack, dodge, hit and guard clips, speed-matched to the data. *Check: no rate warning in the log.*

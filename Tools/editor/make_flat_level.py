@@ -4,14 +4,17 @@ Run inside the editor:
   UnrealEditor-Cmd.exe AshesOfOlympus.uproject -run=pythonscript \\
       -script=Tools/editor/make_flat_level.py -unattended -nullrhi
 
-Creates /Game/Ashes/Input/IA_Move, IA_Look, IA_Sprint, IA_Jump and
-IMC_Default (the paths AAshPlayerCharacter loads by default), then a
+Creates /Game/Ashes/Input/IA_Move, IA_Look, IA_Sprint, IA_Jump,
+IA_Crouch and IMC_Default (the paths AAshPlayerCharacter loads by
+default), then a
 flat level with a ground plane, a sun, a PlayerStart and an
 AAshPlayerCharacter. The level's World Settings GameMode Override is
 AAshGameMode, so Play spawns the player character. Idempotent: existing
 assets are reloaded and rebuilt, an existing level is emptied and
-rebuilt. Prints MAKE_FLAT_OK plus a mapping table only when a reload
-from disk confirms every binding; otherwise it raises.
+rebuilt. Prints MAKE_FLAT_OK plus a mapping table only when the
+loaded IMC confirms every binding (load_asset is cache-backed, so
+on-disk truth needs a fresh editor process; see the run that
+added IA_Crouch); otherwise it raises.
 """
 import unreal
 
@@ -41,6 +44,9 @@ BINDINGS = [
     ("IA_Sprint", "Gamepad_FaceButton_Right", ()),
     ("IA_Jump", "F", ()),
     ("IA_Jump", "Gamepad_FaceButton_Bottom", ()),
+    # L3 is Gamepad_LeftThumbstick in the 5.9 InputCore key list.
+    ("IA_Crouch", "C", ()),
+    ("IA_Crouch", "Gamepad_LeftThumbstick", ()),
 ]
 
 ACTIONS = {
@@ -48,6 +54,7 @@ ACTIONS = {
     "IA_Look": AXIS2D,
     "IA_Sprint": BOOLEAN,
     "IA_Jump": BOOLEAN,
+    "IA_Crouch": BOOLEAN,
 }
 
 
@@ -69,12 +76,23 @@ def get_or_create(name, cls):
     return asset
 
 
+def save_asset(asset, path):
+    # save_asset(path) defaults to bOnlyIfIsDirty=True, and the
+    # Python set_editor_property edits below do not mark the
+    # package dirty, so the save silently did nothing on rebuild
+    # (the on-disk IMC kept the old bindings while the in-memory
+    # copy verified fine). Save the loaded object, dirty or not,
+    # and fail loudly if it did not go through.
+    if not unreal.EditorAssetLibrary.save_loaded_asset(asset, False):
+        raise RuntimeError(f"save_loaded_asset failed for {path}")
+
+
 def build_actions():
     actions = {}
     for name, value_type in ACTIONS.items():
         action = get_or_create(name, unreal.InputAction)
         action.set_editor_property("value_type", value_type)
-        unreal.EditorAssetLibrary.save_asset(f"{INPUT_DIR}/{name}")
+        save_asset(action, f"{INPUT_DIR}/{name}")
         actions[name] = action
     return actions
 
@@ -112,7 +130,7 @@ def build_mapping_context(actions):
             mappings[index] = item
     data.set_editor_property("mappings", mappings)
     imc.set_editor_property("default_key_mappings", data)
-    unreal.EditorAssetLibrary.save_asset(f"{INPUT_DIR}/IMC_Default")
+    save_asset(imc, f"{INPUT_DIR}/IMC_Default")
     return imc
 
 
@@ -192,6 +210,7 @@ def build_level(actions, imc):
     player.set_editor_property("look_action", actions["IA_Look"])
     player.set_editor_property("sprint_action", actions["IA_Sprint"])
     player.set_editor_property("jump_action", actions["IA_Jump"])
+    player.set_editor_property("crouch_action", actions["IA_Crouch"])
 
     world_settings = unreal.EditorLevelLibrary.get_editor_world().get_world_settings()
     world_settings.set_editor_property(
