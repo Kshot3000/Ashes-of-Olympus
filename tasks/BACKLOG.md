@@ -41,7 +41,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [ ] **M1-15** Attack, dodge, hit and guard clips, speed-matched to the data. *Check: no rate warning in the log.*
 - [x] **M1-16** Hit-stop, shake, rumble, sparks and sounds, all from `OnHitResolved`. *Check: turning them off changes no test result.*
 - [x] **M1-17** Enemy base: sight, sound, home, giving up. *Check: tests on each distance in document 02.*
-- [ ] **M1-18** `UAshAttackPicker`. *Check: 10,000 simulated choices never give the same attack three times running.*
+- [x] **M1-18** `UAshAttackPicker`. *Check: 10,000 simulated choices never give the same attack three times running.*
 - [ ] **M1-19** Shore Husk and Coin-Eater in grey shapes. *Check: at most two attack at once out of five.*
 - [ ] **M1-20** Hearth: rest, refill, respawn enemies, set respawn point. *Check: tests.*
 - [ ] **M1-21** Death, dropped obols, picking them up, losing them on a second death. *Check: tests on all three.*
