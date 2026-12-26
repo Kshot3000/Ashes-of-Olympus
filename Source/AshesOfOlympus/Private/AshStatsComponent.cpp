@@ -87,6 +87,19 @@ void UAshStatsComponent::TakeDamage(float Amount)
 	Health = FMath::Max(0.f, Health - Amount);
 }
 
+void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
+{
+	if (IsDead() || Hit.AttackValue <= 0.f || Hit.DamageMult <= 0.f)
+	{
+		return;
+	}
+	const float Damage = UAshMath::Damage(Hit.AttackValue, Hit.DamageMult,
+		(float)Defence, ElementalResistance);
+	TakeDamage(Damage);
+	ApplyPoiseDamage(Hit.PoiseDamage);
+	OnHitResolved.Broadcast(Hit, Damage);
+}
+
 void UAshStatsComponent::RestoreHealth(float Amount)
 {
 	if (Amount <= 0.f)

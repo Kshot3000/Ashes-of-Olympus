@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "AshCombatComponent.h"
+#include "AshStatsComponent.h"
 #include "AshTestHelpers.generated.h"
 
 // Records UAshStatsComponent::OnStagger broadcasts so tests can
@@ -21,6 +22,27 @@ public:
 	{
 		++EventCount;
 		LastDuration = Duration;
+	}
+};
+
+// Records UAshStatsComponent::OnHitResolved broadcasts so tests
+// can count them and read the hit and damage each one carried.
+UCLASS()
+class UHitResolvedRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	FAshHit LastHit;
+	float LastDamageDealt = -1.f;
+
+	UFUNCTION()
+	void HandleHitResolved(const FAshHit& Hit, float DamageDealt)
+	{
+		++EventCount;
+		LastHit = Hit;
+		LastDamageDealt = DamageDealt;
 	}
 };
 

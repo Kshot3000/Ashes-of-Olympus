@@ -27,7 +27,7 @@ Read document 02 "Combat rules" and document 05 "Code structure" for all of thes
 - [x] **M1-05** Poise: damage, refill, stagger event. *Check: tests.*
 - [x] **M1-06** `UAshCombatComponent`: states and allowed changes between them, no attacks yet. *Check: a test tries every pair of states.*
 - [x] **M1-07** Attacks run from move data: wind-up, active, recovery, cancel, 0.35 input buffer, three-hit chain. *Check: tests on exact times.*
-- [ ] **M1-08** `UAshHitboxComponent` and `ApplyHit`. *Check: one swing hits each target once. A fast swing doesn't pass through a target at 30 frames a second.*
+- [x] **M1-08** `UAshHitboxComponent` and `ApplyHit`. *Check: one swing hits each target once. A fast swing doesn't pass through a target at 30 frames a second.*
 - [ ] **M1-09** Dodge with the three load classes. *Check: hits inside the invulnerable time do nothing, and one 0.01 after it lands.*
 - [ ] **M1-10** Guard and guard break. *Check: tests on the arc, stamina loss and break.*
 - [ ] **M1-11** Parry, critical hit, backstab. *Check: tests on the window's edges.*

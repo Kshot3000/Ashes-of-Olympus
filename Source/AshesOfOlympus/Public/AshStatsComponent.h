@@ -4,10 +4,12 @@
 #include "Components/ActorComponent.h"
 #include "AshStatsComponent.generated.h"
 
-// Health, stamina, focus and poise for one character. The full
-// ApplyHit(FAshHit&) pipeline is M1-08; TakeDamage and
-// ApplyPoiseDamage here are the health and poise reductions it
-// will build on.
+// Health, stamina, focus and poise for one character. ApplyHit is
+// the one damage entry point (document 05's hit pipeline): damage
+// through the UAshMath formula, then poise, then OnHitResolved.
+// The invulnerable / parried / guarded checks that precede the
+// damage step arrive with their own tasks (M1-09 dodge, M1-10
+// guard, M1-11 parry) and insert themselves before it here.
 //
 // Stamina follows document 02: it regenerates after a delay, more
 // slowly while guarding, and sprinting in combat drains it instead.
@@ -19,6 +21,30 @@
 // simulated time with no graphics or world tick. Maxima come
 // from UAshMath; the rates and delays are document 02's
 // starting values, editable on the component.
+
+class AActor;
+
+// One hit, as built by UAshHitboxComponent from a FAshMoveRow.
+// DamageMult is the effective multiplier: callers fold in the
+// critical (3.0) and backstab (2.5) multipliers themselves, so
+// ApplyHit stays a plain formula call.
+USTRUCT(BlueprintType)
+struct FAshHit
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere) TWeakObjectPtr<AActor> Attacker;
+	UPROPERTY(EditAnywhere) FName MoveId;
+	UPROPERTY(EditAnywhere) float AttackValue = 0.f;
+	UPROPERTY(EditAnywhere) float DamageMult = 1.f;
+	UPROPERTY(EditAnywhere) float PoiseDamage = 0.f;
+	UPROPERTY(EditAnywhere) FVector Direction = FVector::ForwardVector;
+	UPROPERTY(EditAnywhere) FName Element;
+	UPROPERTY(EditAnywhere) bool bCanBeGuarded = true;
+	UPROPERTY(EditAnywhere) bool bCanBeParried = true;
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAshHitResolved, const FAshHit&, Hit, float, DamageDealt);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAshStagger, float, StaggerDuration);
 
 UCLASS(ClassGroup=(Ashes), meta=(BlueprintSpawnableComponent))
@@ -84,6 +110,29 @@ public:
 	// do nothing. Does not touch the stamina delay.
 	void TakeDamage(float Amount);
 
+	// The one damage entry point. A dead target, or a hit with a
+	// non-positive attack value or multiplier, does nothing. Else
+	// the UAshMath damage formula runs (Defence and
+	// ElementalResistance below), poise takes Hit.PoiseDamage,
+	// and OnHitResolved broadcasts once with the hit and the
+	// damage dealt. Invulnerable / parried / guarded checks are
+	// inserted before the damage step by M1-09 to M1-11.
+	void ApplyHit(const FAshHit& Hit);
+
+	// Fired once per hit that lands, with the hit and the damage
+	// it dealt. Sound, sparks, hit-stop and shake all listen to
+	// this one event (M1-16); they never change the outcome.
+	UPROPERTY(BlueprintAssignable, Category = "Hits")
+	FOnAshHitResolved OnHitResolved;
+
+	// Damage inputs for ApplyHit: flat defence (enemy row, later
+	// armour) and elemental resistance as a fraction. Resistance
+	// is clamped to 0..1.
+	void SetDefence(int32 InDefence) { Defence = FMath::Max(0, InDefence); }
+	int32 GetDefence() const { return Defence; }
+	void SetElementalResistance(float InResistance) { ElementalResistance = FMath::Clamp(InResistance, 0.f, 1.f); }
+	float GetElementalResistance() const { return ElementalResistance; }
+
 	// Add health or focus, clamped at the maximum. Negative
 	// amounts do nothing.
 	void RestoreHealth(float Amount);
@@ -145,4 +194,6 @@ private:
 	bool bSprintingInCombat = false;
 	bool bIsBoss = false;
 	bool bStaggered = false;
+	int32 Defence = 0;
+	float ElementalResistance = 0.f;
 };
