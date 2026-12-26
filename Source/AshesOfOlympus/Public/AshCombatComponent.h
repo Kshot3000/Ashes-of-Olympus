@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "AshDataSubsystem.h"
+#include "AshMath.h"
 #include "AshCombatComponent.generated.h"
 
 // The action state machine from document 05: Idle, Attack,
@@ -11,9 +12,11 @@
 // timing on top: an attack runs from a FAshMoveRow, through
 // wind-up, active and recovery, and may cancel into a next
 // attack or a dodge after its cancel point. M1-09 adds dodge
-// timing, M1-10 guard, M1-11 parry, and M1-22 the drink, each
-// adding its own timing or cost gate before calling
-// TryTransitionTo, which stays the one place a state changes.
+// timing, cost and invulnerability on top: a dodge runs for the
+// load class's total length and is invulnerable inside its
+// window. M1-10 guard and M1-11 parry add their own timing or
+// cost gates before calling TryTransitionTo, which stays the
+// one place a state changes.
 //
 // The allowed set is deliberately the smallest one document 02
 // supports, so every later gate has something to build on:
@@ -48,13 +51,21 @@
 // it, the buffer is consumed and the current attack runs on.
 // The latest buffered input wins. When a stats component is
 // linked, starting an attack spends the move's StaminaCost;
-// without one, timing still runs. Dodge is state only for
-// now: TryDodge enters Dodge, and M1-09 adds its timing and
-// cost. The light chain is SwordLight1 -> SwordLight2 ->
-// SwordLight3 -> SwordLight1; starting a light after a
-// non-light move, or breaking a light into a heavy, starts
-// fresh. Facing during wind-up (document 02) is a character
-// concern and is not modelled here.
+// without one, timing still runs. The light chain is
+// SwordLight1 -> SwordLight2 -> SwordLight3 -> SwordLight1;
+// starting a light after a non-light move, or breaking a light
+// into a heavy, starts fresh. Facing during wind-up (document
+// 02) is a character concern and is not modelled here.
+//
+// Dodge timing (M1-09): the load class (SetEquipLoad, default
+// Light) picks the document 02 row through UAshMath, and
+// starting a dodge spends its stamina cost on the linked stats
+// component, re-checked when a buffered dodge fires. Entering
+// Dodge through TryTransitionTo starts the timing without a
+// cost; TryDodge is the gated entry. Advance runs the dodge
+// down to Idle, and IsInvulnerable reports the window (inclusive
+// at both ends). Stats components linked through
+// SetStatsComponent check IsInvulnerable in ApplyHit.
 class UAshStatsComponent;
 
 UENUM(BlueprintType)
@@ -132,9 +143,24 @@ public:
 	// Dodge from Idle or Guard, or cancel into it from an
 	// attack that has reached its cancel point. Before the
 	// cancel point the dodge is buffered and this returns
-	// false. Timing and cost arrive in M1-09; for now this
-	// only enters the Dodge state.
+	// false. A dodge whose stamina cost the linked stats
+	// component cannot cover is refused and changes nothing;
+	// the cost is re-checked when a buffered dodge fires.
 	bool TryDodge();
+
+	// The load class the next dodge uses, from the equip-load
+	// ratio through UAshMath. Default Light until equipment
+	// reports a load (M2-G03).
+	void SetEquipLoad(float EquipLoad, float MaxEquipLoad);
+	UAshMath::EAshLoadClass GetDodgeLoadClass() const { return DodgeLoadClass; }
+
+	// Dodge timing of the dodge in progress, 0 with no dodge.
+	// IsInvulnerable is true only inside the dodge's window,
+	// inclusive at both ends.
+	float GetDodgeElapsed() const { return DodgeElapsed; }
+	float GetDodgeTotalDuration() const { return bHasCurrentDodge ? CurrentDodgeParams.TotalDuration : 0.f; }
+	float GetDodgeDistance() const { return bHasCurrentDodge ? CurrentDodgeParams.Distance : 0.f; }
+	bool IsInvulnerable() const;
 
 	// Pure light-chain rule: two SwordLight moves chain only
 	// in 1 -> 2 -> 3 -> 1 order; any other pairing (a light
@@ -142,16 +168,19 @@ public:
 	// non-light moves) starts fresh and is allowed.
 	static bool IsValidChainNext(const FAshMoveRow& Current, const FAshMoveRow& Next);
 
-	// Advance attack timing by simulated DeltaSeconds.
+	// Advance attack and dodge timing by simulated DeltaSeconds.
 	// Non-positive time is a no-op. In any state but Attack
-	// (with a current move) nothing happens. Reaching the
-	// total duration returns to Idle; reaching the cancel
-	// point fires a live buffered input.
+	// (with a current move) and Dodge (with a current dodge)
+	// nothing happens. Reaching the total duration returns to
+	// Idle; reaching an attack's cancel point fires a live
+	// buffered input.
 	void Advance(float DeltaSeconds);
 
-	// Link the stats component whose stamina attacks spend
-	// from. May be null: attacks then run on timing alone.
-	void SetStatsComponent(UAshStatsComponent* InStats) { StatsComponent = InStats; }
+	// Link the stats component whose stamina attacks and dodges
+	// spend from, and wire the reverse link so ApplyHit can
+	// check this component's invulnerability. May be null:
+	// timing then runs on cost-free starts.
+	void SetStatsComponent(UAshStatsComponent* InStats);
 	UAshStatsComponent* GetStatsComponent() const { return StatsComponent; }
 
 	// Scale every move time (wind-up, active, recovery and
@@ -194,14 +223,21 @@ private:
 
 	bool IsMoveWellFormed(const FAshMoveRow& Move) const;
 	bool StartAttackInternal(const FAshMoveRow& Move);
+	bool StartDodgeInternal();
 	EAshAttackPhase ComputePhase(float Elapsed, const FAshMoveRow& Move) const;
 	float Scaled(float RawTime) const { return RawTime * TimeMultiplier; }
 	void ClearAttackState();
+	void ClearDodgeState();
 	void ClearBufferedInput();
 
 	EAshCombatState State = EAshCombatState::Idle;
 	UAshStatsComponent* StatsComponent = nullptr;
 	float TimeMultiplier = 1.f;
+
+	UAshMath::EAshLoadClass DodgeLoadClass = UAshMath::EAshLoadClass::Light;
+	UAshMath::FDodgeParams CurrentDodgeParams{};
+	bool bHasCurrentDodge = false;
+	float DodgeElapsed = 0.f;
 
 	FAshMoveRow CurrentMove;
 	bool bHasCurrentMove = false;

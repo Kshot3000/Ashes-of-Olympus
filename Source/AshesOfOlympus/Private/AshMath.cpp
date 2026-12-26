@@ -119,6 +119,19 @@ UAshMath::EAshLoadClass UAshMath::GetDodgeLoadClass(float EquipLoad, float MaxEq
 	return EAshLoadClass::Heavy;
 }
 
+UAshMath::FDodgeParams UAshMath::GetDodgeParams(EAshLoadClass LoadClass)
+{
+	switch (LoadClass)
+	{
+	case EAshLoadClass::Medium:
+		return { 0.70f, 0.03f, 0.40f, 4.0f, 18.f };
+	case EAshLoadClass::Heavy:
+		return { 0.95f, 0.05f, 0.30f, 2.8f, 24.f };
+	default:
+		return { 0.65f, 0.03f, 0.45f, 4.5f, 15.f };
+	}
+}
+
 float UAshMath::KylixHealthRestore(float MaxHealth)
 {
 	return 0.45f * MaxHealth + 60.f;

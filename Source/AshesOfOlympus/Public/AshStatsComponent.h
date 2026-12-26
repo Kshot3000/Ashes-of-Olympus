@@ -7,9 +7,9 @@
 // Health, stamina, focus and poise for one character. ApplyHit is
 // the one damage entry point (document 05's hit pipeline): damage
 // through the UAshMath formula, then poise, then OnHitResolved.
-// The invulnerable / parried / guarded checks that precede the
-// damage step arrive with their own tasks (M1-09 dodge, M1-10
-// guard, M1-11 parry) and insert themselves before it here.
+// The invulnerable check (M1-09 dodge) precedes the damage step;
+// the parried / guarded checks arrive with their own tasks
+// (M1-10 guard, M1-11 parry) and insert themselves before it too.
 //
 // Stamina follows document 02: it regenerates after a delay, more
 // slowly while guarding, and sprinting in combat drains it instead.
@@ -23,6 +23,7 @@
 // starting values, editable on the component.
 
 class AActor;
+class UAshCombatComponent;
 
 // One hit, as built by UAshHitboxComponent from a FAshMoveRow.
 // DamageMult is the effective multiplier: callers fold in the
@@ -110,14 +111,23 @@ public:
 	// do nothing. Does not touch the stamina delay.
 	void TakeDamage(float Amount);
 
-	// The one damage entry point. A dead target, or a hit with a
-	// non-positive attack value or multiplier, does nothing. Else
-	// the UAshMath damage formula runs (Defence and
+	// The one damage entry point. A dead target, a hit with a
+	// non-positive attack value or multiplier, or a target
+	// inside its dodge's invulnerable window (checked through
+	// the linked combat component) does nothing. Else the
+	// UAshMath damage formula runs (Defence and
 	// ElementalResistance below), poise takes Hit.PoiseDamage,
 	// and OnHitResolved broadcasts once with the hit and the
-	// damage dealt. Invulnerable / parried / guarded checks are
-	// inserted before the damage step by M1-09 to M1-11.
+	// damage dealt. Parried / guarded checks are inserted
+	// before the damage step by M1-10 and M1-11.
 	void ApplyHit(const FAshHit& Hit);
+
+	// Link the combat component whose dodge invulnerability
+	// ApplyHit checks. Usually set by
+	// UAshCombatComponent::SetStatsComponent; may be null, in
+	// which case hits always land (as before M1-09).
+	void SetCombatComponent(UAshCombatComponent* InCombat) { CombatComponent = InCombat; }
+	UAshCombatComponent* GetCombatComponent() const { return CombatComponent; }
 
 	// Fired once per hit that lands, with the hit and the damage
 	// it dealt. Sound, sparks, hit-stop and shake all listen to
@@ -194,6 +204,7 @@ private:
 	bool bSprintingInCombat = false;
 	bool bIsBoss = false;
 	bool bStaggered = false;
+	UAshCombatComponent* CombatComponent = nullptr;
 	int32 Defence = 0;
 	float ElementalResistance = 0.f;
 };

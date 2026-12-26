@@ -1,4 +1,5 @@
 #include "AshStatsComponent.h"
+#include "AshCombatComponent.h"
 #include "AshMath.h"
 
 UAshStatsComponent::UAshStatsComponent()
@@ -89,6 +90,10 @@ void UAshStatsComponent::TakeDamage(float Amount)
 
 void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 {
+	if (CombatComponent != nullptr && CombatComponent->IsInvulnerable())
+	{
+		return;
+	}
 	if (IsDead() || Hit.AttackValue <= 0.f || Hit.DamageMult <= 0.f)
 	{
 		return;

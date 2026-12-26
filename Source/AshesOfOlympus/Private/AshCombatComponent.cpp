@@ -1,4 +1,5 @@
 #include "AshCombatComponent.h"
+#include "AshMath.h"
 #include "AshStatsComponent.h"
 
 UAshCombatComponent::UAshCombatComponent()
@@ -59,6 +60,19 @@ bool UAshCombatComponent::TryTransitionTo(EAshCombatState NewState)
 	{
 		ClearAttackState();
 	}
+	// Entering Dodge starts its timing from the current load
+	// class; leaving it drops the dodge (StartDodgeInternal
+	// has already taken the stamina cost, if any).
+	if (NewState == EAshCombatState::Dodge)
+	{
+		CurrentDodgeParams = UAshMath::GetDodgeParams(DodgeLoadClass);
+		bHasCurrentDodge = true;
+		DodgeElapsed = 0.f;
+	}
+	else if (PreviousState == EAshCombatState::Dodge)
+	{
+		ClearDodgeState();
+	}
 	OnStateChanged.Broadcast(PreviousState, NewState);
 	return true;
 }
@@ -71,10 +85,51 @@ void UAshCombatComponent::ClearAttackState()
 	CurrentPhase = EAshAttackPhase::None;
 }
 
+void UAshCombatComponent::ClearDodgeState()
+{
+	bHasCurrentDodge = false;
+	DodgeElapsed = 0.f;
+	CurrentDodgeParams = UAshMath::FDodgeParams{};
+}
+
 void UAshCombatComponent::ClearBufferedInput()
 {
 	BufferedInput = EAshBufferedInput::None;
 	BufferedExpiresAt = 0.f;
+}
+
+void UAshCombatComponent::SetStatsComponent(UAshStatsComponent* InStats)
+{
+	StatsComponent = InStats;
+	if (InStats != nullptr)
+	{
+		InStats->SetCombatComponent(this);
+	}
+}
+
+void UAshCombatComponent::SetEquipLoad(float EquipLoad, float MaxEquipLoad)
+{
+	DodgeLoadClass = UAshMath::GetDodgeLoadClass(EquipLoad, MaxEquipLoad);
+}
+
+bool UAshCombatComponent::IsInvulnerable() const
+{
+	return State == EAshCombatState::Dodge && bHasCurrentDodge
+		&& DodgeElapsed + AttackEpsilon >= CurrentDodgeParams.InvulnerableFrom
+		&& DodgeElapsed <= CurrentDodgeParams.InvulnerableTo + AttackEpsilon;
+}
+
+bool UAshCombatComponent::StartDodgeInternal()
+{
+	// The stamina gate runs before anything changes, as for
+	// attacks; TryTransitionTo then starts the dodge timing.
+	const UAshMath::FDodgeParams Params = UAshMath::GetDodgeParams(DodgeLoadClass);
+	if (StatsComponent != nullptr && Params.StaminaCost > 0.f
+		&& !StatsComponent->TrySpendStamina(Params.StaminaCost))
+	{
+		return false;
+	}
+	return TryTransitionTo(EAshCombatState::Dodge);
 }
 
 void UAshCombatComponent::SetTimeMultiplier(float InMultiplier)
@@ -240,7 +295,7 @@ bool UAshCombatComponent::TryDodge()
 		BufferedExpiresAt = AttackElapsed + InputBufferDuration;
 		return false;
 	}
-	return TryTransitionTo(EAshCombatState::Dodge);
+	return StartDodgeInternal();
 }
 
 EAshAttackPhase UAshCombatComponent::ComputePhase(float Elapsed, const FAshMoveRow& Move) const
@@ -258,7 +313,21 @@ EAshAttackPhase UAshCombatComponent::ComputePhase(float Elapsed, const FAshMoveR
 
 void UAshCombatComponent::Advance(float DeltaSeconds)
 {
-	if (DeltaSeconds <= 0.f || State != EAshCombatState::Attack || !bHasCurrentMove)
+	if (DeltaSeconds <= 0.f)
+	{
+		return;
+	}
+	if (State == EAshCombatState::Dodge && bHasCurrentDodge)
+	{
+		DodgeElapsed += DeltaSeconds;
+		if (DodgeElapsed + AttackEpsilon >= CurrentDodgeParams.TotalDuration)
+		{
+			ClearDodgeState();
+			TryTransitionTo(EAshCombatState::Idle);
+		}
+		return;
+	}
+	if (State != EAshCombatState::Attack || !bHasCurrentMove)
 	{
 		return;
 	}
@@ -315,7 +384,9 @@ void UAshCombatComponent::Advance(float DeltaSeconds)
 	}
 	else
 	{
-		TryTransitionTo(EAshCombatState::Dodge);
+		// A failed start (stamina) leaves the current attack
+		// running; the buffer is already consumed.
+		StartDodgeInternal();
 	}
 }
 

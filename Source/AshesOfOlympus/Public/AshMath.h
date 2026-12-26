@@ -61,6 +61,19 @@ public:
 	// over 70% heavy. No capacity at all is heavy.
 	static EAshLoadClass GetDodgeLoadClass(float EquipLoad, float MaxEquipLoad);
 
+	// Dodge timing for a load class (document 02): total length,
+	// invulnerable window, distance travelled and stamina cost.
+	// The invulnerable window is inclusive at both ends.
+	struct FDodgeParams
+	{
+		float TotalDuration;
+		float InvulnerableFrom;
+		float InvulnerableTo;
+		float Distance;
+		float StaminaCost;
+	};
+	static FDodgeParams GetDodgeParams(EAshLoadClass LoadClass);
+
 	// The Kylix: wine restores 45% of max health + 60; honey 40% of max
 	// focus + 20.
 	static float KylixHealthRestore(float MaxHealth);
