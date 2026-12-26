@@ -5,11 +5,10 @@
 #include "AshStatsComponent.generated.h"
 
 // Health, stamina, focus and poise for one character. ApplyHit is
-// the one damage entry point (document 05's hit pipeline): damage
-// through the UAshMath formula, then poise, then OnHitResolved.
-// The invulnerable check (M1-09 dodge) precedes the damage step;
-// the parried / guarded checks arrive with their own tasks
-// (M1-10 guard, M1-11 parry) and insert themselves before it too.
+// the one damage entry point (document 05's hit pipeline): the
+// invulnerable check (M1-09 dodge) and the guarded check (M1-10
+// guard) precede the damage step; the parried check arrives with
+// its own task (M1-11) and inserts itself before it too.
 //
 // Stamina follows document 02: it regenerates after a delay, more
 // slowly while guarding, and sprinting in combat drains it instead.
@@ -114,16 +113,22 @@ public:
 	// The one damage entry point. A dead target, a hit with a
 	// non-positive attack value or multiplier, or a target
 	// inside its dodge's invulnerable window (checked through
-	// the linked combat component) does nothing. Else the
-	// UAshMath damage formula runs (Defence and
-	// ElementalResistance below), poise takes Hit.PoiseDamage,
-	// and OnHitResolved broadcasts once with the hit and the
-	// damage dealt. Parried / guarded checks are inserted
-	// before the damage step by M1-10 and M1-11.
+	// the linked combat component) does nothing. A hit the
+	// guard blocks (linked combat component in Guard, guardable,
+	// physical, inside the front arc) takes guarded damage
+	// through UAshMath, costs stamina by the hit's poise
+	// damage, takes no poise damage, and breaks the guard into
+	// a 1.2 s stagger when the cost reaches or exceeds the
+	// stamina pool. Else the UAshMath damage formula runs
+	// (Defence and ElementalResistance below), poise takes
+	// Hit.PoiseDamage, and OnHitResolved broadcasts once with
+	// the hit and the damage dealt. The parried check is
+	// inserted before the damage step by M1-11.
 	void ApplyHit(const FAshHit& Hit);
 
 	// Link the combat component whose dodge invulnerability
-	// ApplyHit checks. Usually set by
+	// and guard ApplyHit checks, and whose Guard state
+	// IsGuarding reports. Usually set by
 	// UAshCombatComponent::SetStatsComponent; may be null, in
 	// which case hits always land (as before M1-09).
 	void SetCombatComponent(UAshCombatComponent* InCombat) { CombatComponent = InCombat; }
@@ -149,11 +154,13 @@ public:
 	void RestoreFocus(float Amount);
 
 	// While guarding, stamina regens at GuardingStaminaRegenRate
-	// instead of StaminaRegenRate. Sprinting in combat drains
-	// stamina instead of regening; sprinting outside combat is
-	// not a drain, so callers only set this while in combat.
+	// instead of StaminaRegenRate. Guards when SetGuarding(true)
+	// was called, or when a linked combat component is in
+	// Guard. Sprinting in combat drains stamina instead of
+	// regening; sprinting outside combat is not a drain, so
+	// callers only set this while in combat.
 	void SetGuarding(bool bNewGuarding) { bGuarding = bNewGuarding; }
-	bool IsGuarding() const { return bGuarding; }
+	bool IsGuarding() const;
 	void SetSprintingInCombat(bool bNewSprinting) { bSprintingInCombat = bNewSprinting; }
 	bool IsSprintingInCombat() const { return bSprintingInCombat; }
 

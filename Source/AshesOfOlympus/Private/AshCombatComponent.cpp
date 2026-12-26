@@ -54,15 +54,17 @@ bool UAshCombatComponent::TryTransitionTo(EAshCombatState NewState)
 	}
 	const EAshCombatState PreviousState = State;
 	State = NewState;
-	// Entering or leaving Attack drops any current attack
-	// (TryStartAttack sets a fresh one after this returns).
+	// Leaving Stagger disarms its guard-break timer.
+	if (PreviousState == EAshCombatState::Stagger)
+	{
+		GuardBreakStaggerRemaining = 0.f;
+	}
+	// Entering or leaving Attack drops any current attack.
 	if (PreviousState == EAshCombatState::Attack || NewState == EAshCombatState::Attack)
 	{
 		ClearAttackState();
 	}
-	// Entering Dodge starts its timing from the current load
-	// class; leaving it drops the dodge (StartDodgeInternal
-	// has already taken the stamina cost, if any).
+	// Entering Dodge starts its timing; leaving it drops the dodge.
 	if (NewState == EAshCombatState::Dodge)
 	{
 		CurrentDodgeParams = UAshMath::GetDodgeParams(DodgeLoadClass);
@@ -121,8 +123,7 @@ bool UAshCombatComponent::IsInvulnerable() const
 
 bool UAshCombatComponent::StartDodgeInternal()
 {
-	// The stamina gate runs before anything changes, as for
-	// attacks; TryTransitionTo then starts the dodge timing.
+	// The stamina gate runs before anything changes; TryTransitionTo then starts the timing.
 	const UAshMath::FDodgeParams Params = UAshMath::GetDodgeParams(DodgeLoadClass);
 	if (StatsComponent != nullptr && Params.StaminaCost > 0.f
 		&& !StatsComponent->TrySpendStamina(Params.StaminaCost))
@@ -192,8 +193,7 @@ bool UAshCombatComponent::IsMoveWellFormed(const FAshMoveRow& Move) const
 
 namespace
 {
-// SwordLight1 / SwordLight2 / SwordLight3 carry their chain
-// index in the AnimTag suffix. Returns false for other tags.
+// SwordLight1/2/3 carry their chain index in the AnimTag suffix; false for other tags.
 bool LightChainIndex(const FAshMoveRow& Move, int32& OutIndex)
 {
 	const FString Tag = Move.AnimTag.ToString();
@@ -317,6 +317,10 @@ void UAshCombatComponent::Advance(float DeltaSeconds)
 	{
 		return;
 	}
+	if (AdvanceGuardBreakStagger(DeltaSeconds))
+	{
+		return;
+	}
 	if (State == EAshCombatState::Dodge && bHasCurrentDodge)
 	{
 		DodgeElapsed += DeltaSeconds;
@@ -333,9 +337,7 @@ void UAshCombatComponent::Advance(float DeltaSeconds)
 	}
 	AttackElapsed += DeltaSeconds;
 
-	// Finishing clears the attack, reports the phase going to
-	// None, and returns to Idle through the one transition
-	// place.
+	// Finishing clears the attack, reports phase None, returns to Idle.
 	if (AttackElapsed + AttackEpsilon >= GetAttackTotalDuration())
 	{
 		const EAshAttackPhase PreviousPhase = CurrentPhase;

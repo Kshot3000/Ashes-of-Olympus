@@ -88,6 +88,11 @@ void UAshStatsComponent::TakeDamage(float Amount)
 	Health = FMath::Max(0.f, Health - Amount);
 }
 
+bool UAshStatsComponent::IsGuarding() const
+{
+	return bGuarding || (CombatComponent != nullptr && CombatComponent->IsGuarding());
+}
+
 void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 {
 	if (CombatComponent != nullptr && CombatComponent->IsInvulnerable())
@@ -96,6 +101,35 @@ void UAshStatsComponent::ApplyHit(const FAshHit& Hit)
 	}
 	if (IsDead() || Hit.AttackValue <= 0.f || Hit.DamageMult <= 0.f)
 	{
+		return;
+	}
+	if (CombatComponent != nullptr && CombatComponent->IsHitBlocked(Hit))
+	{
+		// Guarded: damage reduced by the guard protection,
+		// stamina lost by the hit's poise damage, and no
+		// poise damage to the pool. A cost that reaches or
+		// exceeds the pool drains it to zero and breaks the
+		// guard; the breaking hit still takes guarded damage.
+		const float Cost = UAshMath::GuardStaminaCost(Hit.PoiseDamage, CombatComponent->GetGuardStrength());
+		const float Damage = UAshMath::GuardedPhysicalDamage(
+			UAshMath::Damage(Hit.AttackValue, Hit.DamageMult, (float)Defence, ElementalResistance),
+			CombatComponent->GetGuardProtection());
+		const bool bBreaks = Cost > 0.f && Stamina <= Cost;
+		if (bBreaks)
+		{
+			Stamina = 0.f;
+			TimeSinceStaminaUse = 0.f;
+		}
+		else if (Cost > 0.f)
+		{
+			TrySpendStamina(Cost);
+		}
+		TakeDamage(Damage);
+		if (bBreaks)
+		{
+			CombatComponent->BreakGuard();
+		}
+		OnHitResolved.Broadcast(Hit, Damage);
 		return;
 	}
 	const float Damage = UAshMath::Damage(Hit.AttackValue, Hit.DamageMult,
@@ -144,7 +178,7 @@ void UAshStatsComponent::Advance(float DeltaSeconds)
 		const float RegenTime = FMath::Max(0.f, TimeSinceStaminaUse - FMath::Max(TimeBefore, StaminaRegenDelay));
 		if (RegenTime > 0.f)
 		{
-			const float Rate = bGuarding ? GuardingStaminaRegenRate : StaminaRegenRate;
+			const float Rate = IsGuarding() ? GuardingStaminaRegenRate : StaminaRegenRate;
 			Stamina = FMath::Min((float)MaxStamina, Stamina + Rate * RegenTime);
 		}
 	}

@@ -14,9 +14,9 @@
 // attack or a dodge after its cancel point. M1-09 adds dodge
 // timing, cost and invulnerability on top: a dodge runs for the
 // load class's total length and is invulnerable inside its
-// window. M1-10 guard and M1-11 parry add their own timing or
-// cost gates before calling TryTransitionTo, which stays the
-// one place a state changes.
+// window. M1-10 guard and M1-11 parry add their own rules on
+// top, through TryTransitionTo, which stays the one place a
+// state changes.
 //
 // The allowed set is deliberately the smallest one document 02
 // supports, so every later gate has something to build on:
@@ -66,7 +66,23 @@
 // down to Idle, and IsInvulnerable reports the window (inclusive
 // at both ends). Stats components linked through
 // SetStatsComponent check IsInvulnerable in ApplyHit.
+//
+// Guard (M1-10): TryGuard enters Guard from Idle. A hit is
+// blocked only when it is guardable, physical, and comes from
+// the front 120-degree arc (IsInGuardArc, inclusive at +/-60
+// degrees from the facing set by SetFacing). UAshStatsComponent
+// applies the guard in ApplyHit, through UAshMath: damage is
+// reduced by GuardProtection, stamina is lost by the hit's
+// poise damage through GuardStaminaCost, and a hit whose cost
+// reaches or exceeds the stamina pool drains it to zero and
+// calls BreakGuard, staggering for GuardBreakStaggerDuration
+// (1.2 s, document 02). The guard values default to the
+// Wicker Pelta row in Data/shields.csv until equipment reports
+// a shield (M2-G05). Parry (M1-11) adds its own window on top
+// of TryTransitionTo, which stays the one place a state
+// changes.
 class UAshStatsComponent;
+struct FAshHit;
 
 UENUM(BlueprintType)
 enum class EAshCombatState : uint8
@@ -162,6 +178,49 @@ public:
 	float GetDodgeDistance() const { return bHasCurrentDodge ? CurrentDodgeParams.Distance : 0.f; }
 	bool IsInvulnerable() const;
 
+	// Guard from Idle. Refused from every other state (the
+	// transition table only lets Idle enter Guard) and changes
+	// nothing when refused.
+	bool TryGuard();
+
+	// Release a guard: Guard back to Idle. Refused from every
+	// other state, so it cannot end an attack or a dodge.
+	bool TryReleaseGuard();
+
+	bool IsGuarding() const { return State == EAshCombatState::Guard; }
+
+	// The shield values a guarded hit uses (see the header
+	// comment). Protection is clamped to 0..1, strength to
+	// >= 0. Defaults are the Wicker Pelta row in
+	// Data/shields.csv until equipment reports a shield.
+	void SetGuardStats(float InGuardProtection, float InGuardStrength);
+	float GetGuardProtection() const { return GuardProtection; }
+	float GetGuardStrength() const { return GuardStrength; }
+
+	// Facing for the guard arc, normalized. A zero vector is
+	// ignored, keeping the current facing.
+	void SetFacing(const FVector& InFacing);
+	FVector GetFacing() const { return Facing; }
+
+	// True when Hit is blocked by the current guard: guarding,
+	// guardable, physical, and inside the front arc. This is
+	// the check UAshStatsComponent::ApplyHit runs.
+	bool IsHitBlocked(const FAshHit& Hit) const;
+
+	// Pure front-arc test: HitDirection is the direction of
+	// travel (attacker to defender); the hit is guarded when
+	// the attacker's bearing (-HitDirection) lies within 60
+	// degrees of Facing, inclusive. Zero vectors block nothing.
+	static bool IsInGuardArc(const FVector& Facing, const FVector& HitDirection);
+
+	// Break a guard: Guard to Stagger for
+	// GuardBreakStaggerDuration. No-op outside Guard. The
+	// caller (UAshStatsComponent::ApplyHit) has already
+	// drained the stamina; Advance counts the stagger down to
+	// Idle. A plain TryTransitionTo(Stagger) has no timer.
+	void BreakGuard();
+	float GetGuardBreakStaggerRemaining() const { return GuardBreakStaggerRemaining; }
+
 	// Pure light-chain rule: two SwordLight moves chain only
 	// in 1 -> 2 -> 3 -> 1 order; any other pairing (a light
 	// after a non-light move, a light into a heavy, or two
@@ -215,11 +274,19 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	float InputBufferDuration = 0.35f; // seconds, document 02
 
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float GuardBreakStaggerDuration = 1.2f; // seconds, document 02
+
 protected:
 	void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
 	static constexpr float AttackEpsilon = 1e-4f;
+
+	// Counts a guard-break stagger down to Idle. Returns true
+	// when the stagger was armed (handled, whether or not it
+	// finished), false when there is no armed stagger.
+	bool AdvanceGuardBreakStagger(float DeltaSeconds);
 
 	bool IsMoveWellFormed(const FAshMoveRow& Move) const;
 	bool StartAttackInternal(const FAshMoveRow& Move);
@@ -233,6 +300,11 @@ private:
 	EAshCombatState State = EAshCombatState::Idle;
 	UAshStatsComponent* StatsComponent = nullptr;
 	float TimeMultiplier = 1.f;
+
+	float GuardProtection = 0.65f; // Wicker Pelta, Data/shields.csv
+	float GuardStrength = 0.80f;   // Wicker Pelta, Data/shields.csv
+	FVector Facing = FVector::ForwardVector;
+	float GuardBreakStaggerRemaining = 0.f;
 
 	UAshMath::EAshLoadClass DodgeLoadClass = UAshMath::EAshLoadClass::Light;
 	UAshMath::FDodgeParams CurrentDodgeParams{};
