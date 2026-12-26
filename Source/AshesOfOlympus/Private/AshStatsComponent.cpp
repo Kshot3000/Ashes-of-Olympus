@@ -205,6 +205,25 @@ void UAshStatsComponent::RestoreFocus(float Amount)
 	Focus = FMath::Min((float)MaxFocus, Focus + Amount);
 }
 
+void UAshStatsComponent::RefillAll()
+{
+	// Resting at a hearth (M1-20) refills every pool, clears
+	// the stagger and its open-to-critical flag, and resets
+	// the poise wait. Maxima and the boss flag are kept.
+	Health = (float)MaxHealth;
+	Stamina = (float)MaxStamina;
+	Focus = (float)MaxFocus;
+	Poise = (float)MaxPoise;
+	StaggerRemaining = 0.f;
+	bStaggered = false;
+	TimeSinceStaminaUse = 0.f;
+	TimeSincePoiseHit = PoiseRefillDelay;
+	if (CombatComponent != nullptr)
+	{
+		CombatComponent->ClearOpenToCritical();
+	}
+}
+
 void UAshStatsComponent::Advance(float DeltaSeconds)
 {
 	if (DeltaSeconds <= 0.f)

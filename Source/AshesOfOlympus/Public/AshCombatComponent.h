@@ -160,6 +160,14 @@ public:
 
 	EAshCombatState GetState() const { return State; }
 
+	// Force the state back to Idle, clearing every current
+	// attack, dodge, parry, stagger timer, buffered input and
+	// the open-to-critical flag. Unlike TryTransitionTo this
+	// leaves Dead too, so a hearth rest (M1-20) and a respawn
+	// can use it; combat rules never call it. Fires
+	// OnStateChanged once, and only when the state changed.
+	void ResetToIdle();
+
 	// Fired once per successful transition, with the previous
 	// and new states.
 	UPROPERTY(BlueprintAssignable, Category = "Combat")

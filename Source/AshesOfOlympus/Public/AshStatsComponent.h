@@ -171,6 +171,13 @@ public:
 	void RestoreHealth(float Amount);
 	void RestoreFocus(float Amount);
 
+	// Refill health, stamina, focus and poise to their maxima
+	// and clear any stagger. Unlike InitializeWithMaxima this
+	// keeps the maxima (and the boss flag); a hearth rest
+	// (M1-20) uses it, and respawning an enemy uses it too.
+	// A dead owner is revived by the refill.
+	void RefillAll();
+
 	// While guarding, stamina regens at GuardingStaminaRegenRate
 	// instead of StaminaRegenRate. Guards when SetGuarding(true)
 	// was called, or when a linked combat component is in

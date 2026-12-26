@@ -154,6 +154,28 @@ public:
 	}
 };
 
+// Records AAshHearth::OnRested broadcasts so tests can count
+// them and read the hearth id and respawned count each one
+// carried.
+UCLASS()
+class URestRecorder : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	int32 EventCount = 0;
+	FName LastHearthId;
+	int32 LastEnemiesRespawned = -1;
+
+	UFUNCTION()
+	void HandleRested(FName HearthId, int32 EnemiesRespawned)
+	{
+		++EventCount;
+		LastHearthId = HearthId;
+		LastEnemiesRespawned = EnemiesRespawned;
+	}
+};
+
 // Records UAshCombatComponent::OnStateChanged broadcasts so
 // tests can count them and read the previous/new pair.
 UCLASS()
